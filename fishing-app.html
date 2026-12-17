@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แอปตกปลา</title>
+<meta name="claude:search" content="แอปข้อมูลตกปลาภาษาไทย แสดงสภาพอากาศ ลม คลื่น และระดับน้ำขึ้นลงจากตำแหน่ง GPS พร้อมข้างขึ้นข้างแรม คู่มือชนิดปลากับเหยื่อ และรายชื่อวังปลา/บ่อตกปลาน้ำเค็มแถวบางขุนเทียน สมุทรสาคร สมุทรสงคราม สมุทรปราการ พร้อมราคาและเบอร์โทร โทนสีกรมท่าแบบแผนที่อากาศ คล้ายแอปพยากรณ์สำหรับนักตกปลา">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--pan:#131f4a;--line:#24326a;--ink:#eef2ff;--mute:#a9b4dc;--c1:#3b4fd8;--c2:#4fc1c6;--c3:#f7e463;--c4:#e8452c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Sarabun",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Sarabun",sans-serif;line-height:1.1;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:8px 14px}
+button{background:var(--c2);color:#06122e;border:0;font-weight:700;cursor:pointer}
+button.alt{background:var(--pan);color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+.scroll{overflow-x:auto}
+small,.mute{color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 18px;background:linear-gradient(180deg,#0e1a45,var(--bg))}
+header h1{font-size:clamp(32px,6vw,48px)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tabs button{background:var(--pan);color:var(--ink);border:1px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--c3);color:#06122e;border-color:var(--c3)}
+</style>
+<header><div class="w">
+<h1>วันนี้ออกตกปลาดีไหม</h1>
+<p class="mute" style="margin:6px 0 0">อากาศ · ลม · คลื่น · น้ำขึ้นลง · ข้างขึ้นข้างแรม · คู่มือปลาและเหยื่อ</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="now">สภาพวันนี้</button>
+<button role="tab" aria-selected="false" data-t="guide">คู่มือปลา + เหยื่อ</button>
+<button role="tab" aria-selected="false" data-t="spots">วังปลาน้ำเค็ม</button>
+</div>
+</div></header>
+
+<style>
+.loc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.loc input{width:120px}
+#msg{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--pan);border-left:4px solid var(--c3);display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pan);border-radius:16px;padding:18px}
+.big{font:800 clamp(44px,9vw,72px)/1 "Red Hat Display",sans-serif}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+.kv div b{display:block;font:700 24px/1.2 "Red Hat Display",sans-serif}
+.flag{margin-top:14px;padding:10px 12px;border-radius:10px;font-weight:600}
+.ok{background:#123d3f;color:#9ff0ef}.bad{background:#4a1a14;color:#ffb4a6}
+.moon{display:flex;gap:16px;align-items:center}
+.moon svg{flex:none}
+#tideSvg{width:100%;height:200px;display:block}
+.ext{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ext span{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
+.hours{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-top:10px}
+.hours div{flex:none;width:78px;background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:14px}
+.thr{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.thr input{width:90px}
+</style>
+<main class="w" id="p-now">
+<div class="loc">
+<button id="gps">ใช้ตำแหน่ง GPS</button>
+<select id="preset" aria-label="เลือกพื้นที่">
+<option value="">หรือเลือกพื้นที่…</option>
+<option value="13.75,100.50">กรุงเทพฯ</option>
+<option value="13.28,100.92">บางแสน ชลบุรี</option>
+<option value="12.57,99.96">หัวหิน</option>
+<option value="7.88,98.39">ภูเก็ต</option>
+<option value="9.14,99.33">สุราษฎร์ธานี</option>
+<option value="14.40,99.12">เขื่อนศรีนครินทร์</option>
+<option value="18.79,98.98">เชียงใหม่</option>
+</select>
+<input id="lat" inputmode="decimal" placeholder="lat" aria-label="ละติจูด">
+<input id="lon" inputmode="decimal" placeholder="lon" aria-label="ลองจิจูด">
+<button class="alt" id="go">ดูข้อมูล</button>
+</div>
+<p id="msg"></p>
+
+<style>
+#actCard h2{font-size:24px}
+.days{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.days button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.days button.on{background:var(--c3);color:#06122e;border-color:var(--c3)}
+.best{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 14px}
+.best div{background:var(--bg);border-radius:12px;padding:12px 14px;border-left:6px solid var(--c3)}
+.best b{display:block;font:800 26px/1.15 "Red Hat Display",sans-serif}
+.strip{display:grid;grid-template-columns:repeat(96,minmax(0,1fr));height:56px;border-radius:8px;overflow:hidden;position:relative}
+.strip i{display:block}
+.ticks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font-size:12px;color:var(--mute);margin-top:4px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px}
+.lg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--c2);font-weight:600}
+details li{margin:4px 0}
+</style>
+<section class="card sec" id="actCard">
+<h2>โอกาสปลากินเหยื่อ <span class="mute" id="actPlace" style="font-size:15px"></span></h2>
+<div class="days" id="days"></div>
+<p id="actEmpty" class="mute">เลือกพื้นที่, วังปลา หรือกด GPS ก่อน</p>
+<div class="best" id="best"></div>
+<div class="strip" id="strip" role="img" aria-label="ระดับโอกาสปลากินเหยื่อทุก 15 นาที"></div>
+<div class="ticks"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span></div>
+<div class="lg"><span style="--k:#3b4fd8">ต่ำ</span><span style="--k:#4fc1c6">ปานกลาง</span><span style="--k:#f7e463">ดี</span><span style="--k:#e8452c">ดีมาก</span></div>
+<div class="chips" id="astro"></div>
+<p id="actNote" class="mute" style="margin:12px 0 0"></p>
+<details><summary>วิธีคิดคะแนน (ทุก 15 นาที, 0–100)</summary>
+<ul>
+<li>ฐาน 20 คะแนน</li>
+<li><b>ช่วงหลัก (Major)</b> ดวงจันทร์ผ่านจุดสูงสุด/ต่ำสุด ±60 นาที: +35</li>
+<li><b>ช่วงรอง (Minor)</b> ดวงจันทร์ขึ้น/ตก ±30 นาที: +20</li>
+<li>พระอาทิตย์ขึ้น/ตก ±45 นาที: +20</li>
+<li>วันใกล้เดือนดับ/เดือนเพ็ญ (±2.5 วัน): +10</li>
+<li>น้ำเดินแรง (ระดับน้ำเปลี่ยนเร็ว เทียบกับทั้งวัน): สูงสุด +15 · ใช้เฉพาะจุดที่น้ำขึ้นลงตามทะเลและมีข้อมูลระดับน้ำ</li>
+<li>พายุฟ้าคะนอง −40 · ลมถึงเกณฑ์ที่ตั้ง −20 · โอกาสฝน ≥70% −10 (เมื่อมีข้อมูลอากาศ)</li>
+<li>ระดับ: ต่ำ &lt;35 · ปานกลาง 35–54 · ดี 55–74 · ดีมาก ≥75</li>
+</ul>
+<p class="mute">ทฤษฎี Solunar นักตกปลาใช้กันแพร่หลาย แต่ยังไม่มีงานวิจัยยืนยันว่าแม่นยำ น้ำหนักคะแนนข้างบนเป็นกติกาที่แอปนี้ตั้งขึ้นเอง ใช้เป็นแนวทางวางแผน ไม่ได้รับประกันว่าปลาจะกิน · เวลาดวงจันทร์คำนวณในเครื่องแบบความแม่นยำปานกลาง คลาดได้ไม่กี่นาที</p>
+</details>
+</section>
+
+<div class="hero">
+<section class="card">
+<h2 style="font-size:20px">อากาศตอนนี้ <span class="mute" id="place"></span></h2>
+<div class="big" id="temp">–</div>
+<div id="wdesc" class="mute">กด GPS หรือเลือกพื้นที่</div>
+<div class="kv">
+<div><small>ลม</small><b id="wind">–</b></div>
+<div><small>ลมกระโชก</small><b id="gust">–</b></div>
+<div><small>ความกดอากาศ</small><b id="pres">–</b></div>
+<div><small>โอกาสฝน (ชม.นี้)</small><b id="rain">–</b></div>
+<div><small>พระอาทิตย์ขึ้น</small><b id="sunr">–</b></div>
+<div><small>พระอาทิตย์ตก</small><b id="suns">–</b></div>
+</div>
+<div id="flag"></div>
+<div class="thr"><small>เกณฑ์เตือน (ตั้งเอง):</small>
+<label><small>ลม ≥</small> <input id="tWind" type="number" value="30" aria-label="เกณฑ์ลม"> <small>กม./ชม.</small></label>
+<label><small>คลื่น ≥</small> <input id="tWave" type="number" step="0.1" value="1.5" aria-label="เกณฑ์คลื่น"> <small>ม.</small></label>
+</div>
+<small>ค่าเริ่มต้น 30 กม./ชม. และ 1.5 ม. เป็นค่าตั้งต้นของแอป ไม่ใช่เกณฑ์ทางการ ให้ปรับตามเรือ/จุดตกของตัวเอง</small>
+</section>
+
+<section class="card">
+<h2 style="font-size:20px">ข้างขึ้นข้างแรม</h2>
+<div class="moon" style="margin-top:12px">
+<svg id="moonSvg" width="110" height="110" viewBox="0 0 100 100" aria-hidden="true"></svg>
+<div><b id="moonTh" style="font:800 26px/1.2 'Red Hat Display','Sarabun'"></b>
+<div id="moonIl" class="mute"></div>
+<div id="moonTide" style="margin-top:6px"></div></div>
+</div>
+<small style="display:block;margin-top:10px">คำนวณจากรอบเดือนจันทร์เฉลี่ย 29.53 วัน (คลาด ±1 วันได้) ตรวจวันพระ/ค่ำที่แน่นอนจากปฏิทินจันทรคติไทย</small>
+</section>
+</div>
+
+<style>.sec{margin:16px 0}</style>
+<section class="card sec">
+<h2 style="font-size:20px">ระดับน้ำทะเล 48 ชม. (รวมน้ำขึ้นลง)</h2>
+<svg id="tideSvg" role="img" aria-label="กราฟระดับน้ำ"></svg>
+<div class="ext" id="tideExt"></div>
+<div class="kv" id="marineKv"></div>
+<small style="display:block;margin-top:8px">แหล่งข้อมูล: Open-Meteo Marine (แบบจำลองความละเอียด ~8 กม.) ความแม่นชายฝั่งจำกัด ใช้วางแผนคร่าว ๆ ไม่ใช้แทนตารางน้ำของกรมอุทกศาสตร์ ทร. — ห่างทะเลจะไม่มีค่า</small>
+</section>
+
+<section class="card sec">
+<h2 style="font-size:20px">รายชั่วโมง 24 ชม.</h2>
+<div class="hours" id="hours"></div>
+<small>แหล่งข้อมูล: Open-Meteo Forecast (ฟรี สำหรับใช้ส่วนตัว/ไม่เชิงพาณิชย์)</small>
+</section>
+</main>
+
+<style>
+#p-guide{display:none}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.filt button{background:var(--pan);color:var(--ink);border:1px solid var(--line)}
+.filt button.on{background:var(--c2);color:#06122e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.fish h3{font-size:22px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;margin:6px 6px 0 0;background:var(--bg)}
+.fish dl{margin:10px 0 0}.fish dt{color:var(--c3);font-size:13px;margin-top:8px}.fish dd{margin:0}
+</style>
+<main class="w" id="p-guide">
+<div class="filt">
+<input id="q" placeholder="ค้นหาปลา / เหยื่อ" aria-label="ค้นหา" style="flex:1 1 200px">
+<button class="on" data-f="all">ทั้งหมด</button>
+<button data-f="จืด">น้ำจืด</button>
+<button data-f="เค็ม">น้ำเค็ม</button>
+<button data-f="บ่อ">บ่อตกปลา</button>
+</div>
+<div class="grid" id="fishGrid"></div>
+<p class="mute" style="margin:16px 0 30px">ข้อมูลทั่วไปจากแนวทางตกปลาที่นิยมในไทย ไม่ใช่สูตรตายตัว · ก่อนตกให้ตรวจกฎพื้นที่ เช่น ฤดูปลาวางไข่ (กรมประมงประกาศห้ามจับในบางแหล่งน้ำ ช่วง 16 พ.ค.–15 ก.ย.) เขตอุทยาน/เขตอนุรักษ์ และกติกาบ่อแต่ละบ่อ</p>
+</main>
+
+<style>
+#p-spots{display:none}
+.spot h3{font-size:21px}
+.spot dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 10px;margin:12px 0 0}
+.spot dt{color:var(--c3);font-size:13px;padding-top:2px}.spot dd{margin:0}
+.spot .warn{margin-top:10px;font-size:13px;color:#ffcfc4}
+.spot .lnk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.spot .lnk a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--bg);color:var(--c2);text-decoration:none;font-weight:600;font-size:14px}
+.note{background:var(--pan);border-left:4px solid var(--c4);padding:12px 14px;border-radius:10px;margin:18px 0}
+</style>
+<main class="w" id="p-spots">
+<p class="note">ราคา เวลาเปิด และกติกาของบ่อเปลี่ยนบ่อย ข้อมูลนี้รวบรวมจากรีวิวและโพสต์ออนไลน์ (ดูวันที่และแหล่งในแต่ละการ์ด) <b>โทรเช็กกับบ่อก่อนไปทุกครั้ง</b> · ค่าที่หาไม่เจอใส่ TBC</p>
+<div class="filt">
+<button class="on" data-p="all">ทั้งหมด</button>
+<button data-p="กรุงเทพฯ">บางขุนเทียน</button>
+<button data-p="สมุทรสาคร">สมุทรสาคร</button>
+<button data-p="สมุทรสงคราม">สมุทรสงคราม</button>
+<button data-p="สมุทรปราการ">สมุทรปราการ</button>
+</div>
+<div class="grid" id="spotGrid"></div>
+<p class="mute" style="margin:16px 0 30px">ลิงก์ "ค้นในแผนที่" ค้นชื่อบ่อใน Google Maps ไม่ใช่พิกัดที่ยืนยันแล้ว ตรวจชื่อ/รูปให้ตรงก่อนนำทาง</p>
+</main>
+
+<footer class="w" style="padding:20px 16px 40px"><small>ข้อมูลสด (อากาศ/ทะเล/GPS) ทำงานเมื่อเปิดหน้านี้ผ่านเว็บ https ปกติ · คู่มือปลาและข้างขึ้นข้างแรมใช้ได้ทุกที่ ไม่ต้องใช้เน็ต</small></footer>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* tabs */
+document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+ ['now','guide','spots'].forEach(k=>$('p-'+k).style.display=b.dataset.t===k?'block':'none');
+});
+
+/* moon */
+function moon(){
+ const syn=29.530588853, ref=Date.UTC(2000,0,6,18,14)/864e5;
+ const age=((Date.now()/864e5-ref)%syn+syn)%syn;
+ const ill=(1-Math.cos(2*Math.PI*age/syn))/2;
+ const waxing=age<syn/2;
+ const kham=waxing?Math.min(15,Math.floor(age)+1):Math.min(15,Math.floor(age-syn/2)+1);
+ $('moonTh').textContent=(waxing?'ขึ้น ':'แรม ')+kham+' ค่ำ (ประมาณ)';
+ $('moonIl').textContent='ดวงจันทร์สว่าง '+Math.round(ill*100)+'% · อายุ '+age.toFixed(1)+' วัน';
+ const d=Math.min(Math.abs(age-0),Math.abs(age-syn),Math.abs(age-syn/2));
+ const q=Math.min(Math.abs(age-syn/4),Math.abs(age-3*syn/4));
+ $('moonTide').innerHTML=d<=2.5?'<span class="flag ok" style="display:inline-block;margin:0">ช่วงน้ำเกิด: น้ำขึ้น-ลงแรง กระแสน้ำเยอะ</span>':q<=2.5?'<span class="flag bad" style="display:inline-block;margin:0;background:#2a3266;color:#dfe4ff">ช่วงน้ำตาย: น้ำขึ้น-ลงน้อย กระแสน้ำเบา</span>':'<span class="mute">ช่วงระหว่างน้ำเกิด-น้ำตาย</span>';
+ const k=Math.cos(2*Math.PI*age/syn)*40;
+ $('moonSvg').innerHTML=`<circle cx="50" cy="50" r="40" fill="#26305e"/><path d="M50 10 A40 40 0 0 1 50 90 A${Math.abs(k).toFixed(2)} 40 0 0 ${k>0?0:1} 50 10" fill="#f7e463"${waxing?'':' transform="translate(100,0) scale(-1,1)"'}/>`;
+}
+moon();
+
+/* weather */
+const WC={0:'ท้องฟ้าแจ่มใส',1:'แจ่มใสเป็นส่วนใหญ่',2:'มีเมฆบางส่วน',3:'เมฆมาก',45:'หมอก',48:'หมอกน้ำค้างแข็ง',51:'ฝนปรอยเล็กน้อย',53:'ฝนปรอย',55:'ฝนปรอยหนัก',61:'ฝนเล็กน้อย',63:'ฝนปานกลาง',65:'ฝนหนัก',80:'ฝนซู่เล็กน้อย',81:'ฝนซู่',82:'ฝนซู่หนัก',95:'พายุฝนฟ้าคะนอง',96:'ฟ้าคะนอง+ลูกเห็บ',99:'ฟ้าคะนอง+ลูกเห็บหนัก'};
+const hm=s=>s.slice(11,16);
+let last={w:null,m:null}, cur=null, day=0;
+function msg(t){$('msg').style.display=t?'block':'none';$('msg').innerHTML=t||''}
+
+async function load(lat,lon,label,spot){
+ cur={lat:+lat,lon:+lon,label:label||'',spot:spot||null}; last={w:null,m:null}; renderAct();
+ msg('กำลังโหลดข้อมูล…');
+ $('lat').value=(+lat).toFixed(4);$('lon').value=(+lon).toFixed(4);
+ store.set('loc',lat+','+lon);
+ $('place').textContent=label?'· '+label:'· '+(+lat).toFixed(2)+', '+(+lon).toFixed(2);
+ const wu=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=3`;
+ const mu=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,sea_surface_temperature&hourly=sea_level_height_msl,wave_height&timezone=auto&forecast_days=3`;
+ try{
+  const w=await (await fetch(wu)).json(); last.w=w; drawW(w);
+  try{const m=await (await fetch(mu)).json(); if(m.error) throw 0; last.m=m; drawM(m);}catch(e){last.m=null;$('tideExt').innerHTML='<span>ไม่มีข้อมูลทะเลสำหรับจุดนี้</span>'}
+  msg('');renderAct();
+ }catch(e){
+  msg('ดึงข้อมูลสดไม่ได้ — ถ้าเปิดอยู่ในหน้า Claude ระบบไม่อนุญาตให้ดึงข้อมูลจากเว็บอื่น ให้เปิดไฟล์นี้ผ่านเว็บโฮสต์ (เช่น GitHub Pages ฟรี) แล้วจะใช้ได้ · ส่วน "คู่มือปลา" และ "ข้างขึ้นข้างแรม" ใช้ได้ตามปกติ');
+ }
+}
+
+function drawW(w){
+ const c=w.current;
+ $('temp').textContent=Math.round(c.temperature_2m)+'°C';
+ $('wdesc').textContent=WC[c.weather_code]||('รหัสอากาศ '+c.weather_code);
+ $('wind').textContent=Math.round(c.wind_speed_10m)+' กม./ชม.';
+ $('gust').textContent=Math.round(c.wind_gusts_10m)+' กม./ชม.';
+ $('pres').textContent=Math.round(c.pressure_msl)+' hPa';
+ const i=Math.max(0,w.hourly.time.findIndex(t=>t>=c.time.slice(0,13)));
+ $('rain').textContent=(w.hourly.precipitation_probability[i]??'–')+' %';
+ $('sunr').textContent=hm(w.daily.sunrise[0]);$('suns').textContent=hm(w.daily.sunset[0]);
+ $('hours').innerHTML=w.hourly.time.slice(i,i+24).map((t,k)=>`<div><b>${esc(hm(t))}</b><br>${Math.round(w.hourly.temperature_2m[i+k])}°<br><small>ฝน ${w.hourly.precipitation_probability[i+k]??'–'}%</small><br><small>ลม ${Math.round(w.hourly.wind_speed_10m[i+k])}</small></div>`).join('');
+ flags();
+}
+
+function flags(){
+ const w=last.w; if(!w) return;
+ const c=w.current, tw=+$('tWind').value||0, tv=+$('tWave').value||0, out=[];
+ if(c.weather_code>=95) out.push('มีพายุฝนฟ้าคะนอง — งดตกปลาที่โล่ง/ในเรือ');
+ if(Math.max(c.wind_speed_10m,c.wind_gusts_10m)>=tw) out.push(`ลม/กระโชก ${Math.round(Math.max(c.wind_speed_10m,c.wind_gusts_10m))} กม./ชม. ≥ เกณฑ์ ${tw}`);
+ const wh=last.m?.current?.wave_height; if(wh!=null&&wh>=tv) out.push(`คลื่น ${wh.toFixed(1)} ม. ≥ เกณฑ์ ${tv}`);
+ $('flag').innerHTML=out.length?out.map(x=>`<div class="flag bad">${esc(x)}</div>`).join(''):'<div class="flag ok">ไม่เกินเกณฑ์ที่ตั้งไว้ · ตรวจประกาศกรมอุตุนิยมวิทยาก่อนออกทะเลเสมอ</div>';
+}
+['tWind','tWave'].forEach(id=>$(id).addEventListener('input',()=>{store.set(id,$(id).value);flags();renderAct()}));
+['tWind','tWave'].forEach(id=>{const v=store.get(id); if(v) $(id).value=v});
+
+function drawM(m){
+ const kv=[];
+ if(m.current?.wave_height!=null) kv.push(['ความสูงคลื่น',m.current.wave_height.toFixed(1)+' ม.']);
+ if(m.current?.sea_surface_temperature!=null) kv.push(['อุณหภูมิผิวน้ำทะเล',m.current.sea_surface_temperature.toFixed(1)+' °C']);
+ $('marineKv').innerHTML=kv.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+ drawTide(); flags();
+}
+
+function drawTide(){
+ const svg=$('tideSvg'), m=last.m;
+ const T=m?.hourly?.time||[], H=m?.hourly?.sea_level_height_msl||[];
+ const pts=T.map((t,i)=>[t,H[i]]).filter(p=>p[1]!=null);
+ if(pts.length<3){svg.innerHTML='';$('tideExt').innerHTML='<span>ไม่มีข้อมูลระดับน้ำสำหรับจุดนี้ (อาจอยู่ห่างทะเล)</span>';return}
+ const W=svg.clientWidth||600, Ht=200, p=28;
+ const vals=pts.map(p=>p[1]), mn=Math.min(...vals), mx=Math.max(...vals), rg=(mx-mn)||1;
+ const X=i=>p+(W-2*p)*i/(pts.length-1), Y=v=>Ht-p-(Ht-2*p)*(v-mn)/rg;
+ const d=pts.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' ');
+ const ex=[];
+ for(let i=1;i<pts.length-1;i++){const a=vals[i-1],b=vals[i],c=vals[i+1];if(b>a&&b>=c)ex.push([i,'สูง']);else if(b<a&&b<=c)ex.push([i,'ต่ำ'])}
+ const nowI=pts.findIndex(q=>q[0]>=(last.w?.current?.time||'').slice(0,13));
+ const ticks=pts.map((q,i)=>i%6===0?`<text x="${X(i)}" y="${Ht-6}" fill="#a9b4dc" font-size="11" text-anchor="middle">${q[0].slice(11,13)}</text>`:'').join('');
+ svg.innerHTML=`<path d="${d} L${X(pts.length-1)} ${Ht-p} L${X(0)} ${Ht-p}Z" fill="#3b4fd8" opacity=".35"/><path d="${d}" fill="none" stroke="#4fc1c6" stroke-width="3"/>`+
+ ex.map(([i,k])=>`<circle cx="${X(i)}" cy="${Y(vals[i])}" r="4" fill="${k==='สูง'?'#f7e463':'#e8452c'}"/>`).join('')+
+ (nowI>=0?`<line x1="${X(nowI)}" x2="${X(nowI)}" y1="${p-10}" y2="${Ht-p}" stroke="#fff" stroke-dasharray="4 4"/><text x="${X(nowI)+4}" y="${p-12}" fill="#fff" font-size="12">ตอนนี้</text>`:'')+ticks;
+ $('tideExt').innerHTML=ex.map(([i,k])=>`<span>${k==='สูง'?'▲ น้ำขึ้นสูงสุด':'▼ น้ำลงต่ำสุด'} ${esc(pts[i][0].slice(5,10).split('-').reverse().join('/'))} ${esc(pts[i][0].slice(11,16))} · ${vals[i].toFixed(2)} ม.</span>`).join('')+`<span class="mute">ช่วงระดับ ${mn.toFixed(2)} ถึง ${mx.toFixed(2)} ม. (เทียบ MSL)</span>`;
+}
+const ro=new ResizeObserver(()=>last.m&&drawTide()); ro.observe($('tideSvg'));
+
+$('gps').onclick=()=>{
+ if(!navigator.geolocation){msg('อุปกรณ์นี้ไม่รองรับ GPS — เลือกพื้นที่หรือกรอกพิกัดแทน');return}
+ msg('กำลังขอตำแหน่ง…');
+ navigator.geolocation.getCurrentPosition(p=>load(p.coords.latitude,p.coords.longitude,'ตำแหน่งปัจจุบัน'),
+  ()=>msg('ใช้ GPS ไม่ได้ (ไม่ได้อนุญาต หรือเปิดอยู่ในหน้า Claude ที่ไม่อนุญาตตำแหน่ง) — เลือกพื้นที่หรือกรอกพิกัดแทน'),{enableHighAccuracy:true,timeout:15000});
+};
+$('go').onclick=()=>{const a=parseFloat($('lat').value),b=parseFloat($('lon').value);if(isNaN(a)||isNaN(b)){msg('กรอกพิกัดให้ครบ เช่น 13.28 และ 100.92');return}load(a,b)};
+const saved=store.get('loc'); if(saved){const [a,b]=saved.split(',');$('lat').value=(+a).toFixed(4);$('lon').value=(+b).toFixed(4)}
+
+/* fish guide */
+const F=[
+ {n:'ปลาช่อน',w:['จืด'],s:'หนอง บึง คลอง ริมกอหญ้า/สาหร่าย/บัว',b:'กบยาง, เหยื่อปลอมผิวน้ำ, ปลาเป็นตัวเล็ก',m:'ตีเหยื่อปลอม (casting) ชิดแนวหญ้า หรือตกเหยื่อเป็น',t:'เช้าตรู่และเย็น'},
+ {n:'ปลาชะโด',w:['จืด'],s:'เขื่อน อ่างเก็บน้ำ ตอไม้ แนววัชพืช',b:'เหยื่อปลอมผิวน้ำ, สปินเนอร์เบท, ปลาเป็น',m:'ตีเหยื่อปลอม สายและหน้าดีเอ็นเหนียว เพราะชอบมุดตอ',t:'เช้าตรู่และเย็น'},
+ {n:'ปลากะสูบ',w:['จืด'],s:'เขื่อน ลำธาร น้ำไหล พื้นหิน/กรวด',b:'สปูน, สปินเนอร์, ปลั๊กเล็ก',m:'ตีเหยื่อปลอมขนาดเล็ก ลากผ่านแนวน้ำไหล',t:'กลางวันที่น้ำใส'},
+ {n:'ปลานิล',w:['จืด','บ่อ'],s:'แหล่งน้ำนิ่ง บ่อ คลองทั่วไป',b:'ไส้เดือน, รำข้าว/ขนมปังผสมหัวเชื้อ',m:'ตกทุ่น หรือชิงหลิว เบ็ดเล็ก',t:'ได้ทั้งวัน ดีช่วงแดดอ่อน'},
+ {n:'ปลาตะเพียน',w:['จืด','บ่อ'],s:'แม่น้ำ คลอง บ่อ น้ำนิ่ง-ไหลอ่อน',b:'รำข้าว, ข้าวสุก, หัวเชื้อกลิ่นหอม',m:'ตกทุ่น/ชิงหลิว โปรยเหยื่อล่อก่อน',t:'เช้าและบ่าย'},
+ {n:'ปลาบู่',w:['จืด'],s:'ใต้ตอ แนวหิน เสาท่าน้ำ',b:'กุ้งฝอยเป็น, ปลาเล็กเป็น',m:'ตกหน้าดิน ปล่อยเหยื่อนิ่ง ๆ',t:'กลางคืนและเย็น'},
+ {n:'ปลากราย',w:['จืด','บ่อ'],s:'แม่น้ำ เขื่อน น้ำลึกช้า, บ่อเกมส์',b:'ปลาเป็น, เหยื่อปลอมใต้น้ำ',m:'ตกเหยื่อเป็นลอยทุ่น หรือตีเหยื่อปลอม',t:'เย็นถึงค่ำ'},
+ {n:'ปลาสวาย',w:['บ่อ','จืด'],s:'บ่อตกปลา แม่น้ำสายใหญ่',b:'เหยื่อหมัก รำ+หัวเชื้อ, ขนมปัง',m:'ตกตะกร้อ/ทุ่น ตามที่บ่อกำหนด',t:'ตามช่วงให้อาหารของบ่อ'},
+ {n:'ปลาบึก (บ่อ)',w:['บ่อ'],s:'บ่อตกปลาเกมส์',b:'เหยื่อหมักรำ+หัวเชื้อ',m:'ตกตะกร้อหน้าดิน คันและสายรับแรงสูง',t:'ตามช่วงให้อาหารของบ่อ'},
+ {n:'ปลาเทโพ / เทพา (บ่อ)',w:['บ่อ'],s:'บ่อตกปลาเกมส์',b:'เหยื่อหมัก, หัวเชื้อกลิ่นแรง',m:'ตกตะกร้อหรือหน้าดิน',t:'ตามช่วงให้อาหารของบ่อ'},
+ {n:'ปลากดคัง / ปลากด',w:['จืด','บ่อ'],s:'แม่น้ำ เขื่อน น้ำลึก',b:'ไส้ไก่, ตับไก่, กุ้ง, เหยื่อกลิ่นแรง',m:'ตกหน้าดิน ตะกั่วถ่วง',t:'กลางคืน'},
+ {n:'ปลากะพงขาว',w:['เค็ม','บ่อ'],s:'ปากแม่น้ำ ป่าชายเลน กระชัง, บ่อกะพง',b:'กุ้งเป็น, ปลาเป็น, เหยื่อปลอม',m:'ตกเหยื่อเป็นลอยทุ่น หรือตีเหยื่อปลอม',t:'ช่วงน้ำกำลังขึ้น/กำลังลง'},
+ {n:'ปลากะพงแดง',w:['เค็ม'],s:'แนวหิน กองหิน ซากเรือ',b:'ปลาหมึก, กุ้ง, ปลาสด',m:'ตกหน้าดินจากเรือ',t:'ช่วงน้ำเดิน'},
+ {n:'ปลาเก๋า',w:['เค็ม'],s:'แนวหิน เสาสะพาน กองหินชายฝั่ง',b:'กุ้งเป็น/ตาย, ปลาสด, ยางจิ๊ก',m:'ตกหน้าดินชิดหิน รีบงัดขึ้นก่อนมุดรู',t:'ช่วงน้ำเดิน'},
+ {n:'ปลาทราย / เห็ดโคน',w:['เค็ม'],s:'ชายหาด น้ำตื้นพื้นทราย',b:'หนอนทะเล (เพรียงทราย), เนื้อกุ้ง',m:'ตกชายหาด เบ็ดเล็กหลายตัว',t:'ช่วงน้ำขึ้น'},
+ {n:'ปลาสาก',w:['เค็ม'],s:'น้ำเปิด ใกล้เกาะ แนวหิน',b:'เหยื่อปลอมลากเร็ว, จิ๊ก, ปลาเป็น',m:'ลากเหยื่อ (trolling) หรือจิ๊ก',t:'เช้าตรู่'},
+ {n:'ปลาอินทรี',w:['เค็ม'],s:'กลางทะเล ใกล้เกาะ',b:'จิ๊กโลหะ, เหยื่อปลอมลาก, ปลาสด',m:'ลากเหยื่อจากเรือ หรือจิ๊ก ใช้สลิง/สายหน้ากันฟันคม',t:'เช้าและเย็น'},
+ {n:'ปลาหมึก',w:['เค็ม'],s:'กลางทะเล ท่าเรือ ไฟเรือ',b:'โยหมึก (egi), เหยื่อตกหมึก',m:'ตกหมึกกลางคืนใต้ไฟ โยกเหยื่อเป็นจังหวะ',t:'กลางคืน ช่วงเดือนมืด'}
+];
+let fl='all';
+function renderFish(){
+ const q=$('q').value.trim();
+ $('fishGrid').innerHTML=F.filter(f=>(fl==='all'||f.w.includes(fl))&&(!q||JSON.stringify(f).includes(q))).map(f=>`<article class="card fish"><h3>${esc(f.n)}</h3>${f.w.map(x=>`<span class="tag">${x==='จืด'?'น้ำจืด':x==='เค็ม'?'น้ำเค็ม':'บ่อตกปลา'}</span>`).join('')}<dl><dt>แหล่ง</dt><dd>${esc(f.s)}</dd><dt>เหยื่อ</dt><dd>${esc(f.b)}</dd><dt>วิธีตก</dt><dd>${esc(f.m)}</dd><dt>ช่วงเวลา</dt><dd>${esc(f.t)}</dd></dl></article>`).join('')||'<p class="mute">ไม่พบ</p>';
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fl=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderFish()});
+$('q').addEventListener('input',renderFish);
+renderFish();
+
+/* saltwater spots — every value from the source named on the card; unknown = TBC */
+const S=[
+ {n:'วนิดาฟาร์ม',p:'สมุทรสาคร',a:'ใกล้ชายทะเล จ.สมุทรสาคร (ที่อยู่ละเอียด TBC)',ty:'บ่อตกปลาทะเลธรรมชาติ + สวนอาหาร',pr:'300 บาท/คัน ตกได้ 12 ชม. ปลาออกได้หมด ไม่ต้องชั่ง · ทำอาหารจากปลาที่ตก 150 บาท/เมนู',hr:'07:00–20:00',f:'TBC',tel:'',src:[['TrueID Travel','https://travel.trueid.net/detail/AYQJJEMk1vAL'],['Lemon8 @vanidafarm','https://www.lemon8-app.com/@vanidafarm/7573127168675349009?region=th']],w:'เวลาเปิดไม่ตรงกัน: TrueID เขียนว่าตกได้ 24 ชม. แต่ Lemon8 ของบ่อเขียน 07:00–20:00 · วันที่ของราคา TBC'},
+ {n:'บ่อตกปลาสถานบันเทิง',p:'สมุทรสาคร',a:'บางหญ้าแพรก สมุทรสาคร',ty:'บ่อตกปลากะพงน้ำเค็ม 60 ไร่ · เหยื่อปลอมเท่านั้น',pr:'300 บาท ไม่ต้องชั่ง · กลางคืน (เฉพาะเสาร์) 300 บาท · คนติดตาม 100 บาท',hr:'เสาร์–พฤหัสฯ 07:30–18:00 (ตามเพจ Facebook)',f:'กะพง',tel:'085-097-2458',src:[['Facebook ของบ่อ','https://www.facebook.com/sathanbuntherng/'],['Lemon8 (~484 วันก่อน)','https://www.lemon8-app.com/@mukdach/7540324715043242513?region=th']],w:'โพสต์ Lemon8 เขียนต่างจากเพจ: เปิดทุกวัน 06:00–18:00 กลางคืนศุกร์–เสาร์ และห้ามเหยื่อสด/ห้ามกระชาก/ห้ามเอาเรือ/ห้ามเปลี่ยนมือ'},
+ {n:'บ่อตกปลา พี่จิ๋วฟิชชิ่งแคมป์',p:'สมุทรสาคร',a:'Lemon8 ระบุ อ.พันท้ายนรสิงห์ จ.สมุทรสาคร · baanpla ระบุ ต.แหลมใหญ่ อ.เมืองสมุทรสงคราม',ty:'บ่อน้ำเค็ม 42 ไร่ · ตกบนแพ/สะพาน หรือเรือคายัค (ไม่มีเดินตกรอบบ่อ)',pr:'ค่าเบ็ด 400 บาท/คัน ปลาออกได้หมด (เฉพาะลูกค้าที่พัก) · เรือคายัค 300 บาท/ลำ · ลานกางเต็นท์ 800 บาท · บ้านพัก 1,500 บาท',hr:'TBC',f:'กะพง เก๋า เก๋ามุก หมอเล (ปลาปล่อยเพิ่ม)',tel:'086-360-1741',src:[['Lemon8 @meowwarit','https://www.lemon8-app.com/@meowwarit/7592065429720285717?region=th'],['baanpla (~567 วันก่อน)','https://baanpla.com/listing/%E0%B8%9A%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B8%81%E0%B8%9B%E0%B8%A5%E0%B8%B2-%E0%B8%9E%E0%B8%B5%E0%B9%88%E0%B8%88%E0%B8%B4%E0%B9%8B%E0%B8%A7%E0%B8%9F%E0%B8%B4%E0%B8%8A%E0%B8%8A%E0%B8%B4%E0%B9%88%E0%B8%87/']],w:'ที่ตั้งสองแหล่งไม่ตรงกัน ถามพิกัดจากบ่อก่อนเดินทาง'},
+ {n:'ไอวังโฮมสเตย์',p:'สมุทรสาคร',a:'พันท้าย สมุทรสาคร (ที่อยู่ละเอียด TBC)',ty:'วังปลาธรรมชาติน้ำเค็ม น้ำขึ้นลงตามทะเล · ที่พักตกปลา',pr:'บ้านพัก 2 หลัง วันธรรมดา 1,200 / วันหยุด 1,500 บาท/หลัง นอนได้ 2 คน รวมมื้อเช้า · ลงคันฟรี 2 คัน ปลาออกได้หมด',hr:'TBC',f:'TBC (รีวิวบอกว่า "ตกไม่ง่าย")',tel:'',src:[['Lemon8 @meowwarit','https://www.lemon8-app.com/@meowwarit/7590984481746502145?region=th']],w:'ข้อมูลจากโพสต์รีวิวเดียว เบอร์โทร TBC'},
+ {n:'บ่อตกปลากระพงลุงดำ',p:'กรุงเทพฯ',a:'ถ.บางขุนเทียน-ชายทะเล แขวงท่าข้าม เขตบางขุนเทียน กทม. 10150',ty:'บ่อกึ่งธรรมชาติ-บุฟเฟ่ต์ ลงปลาเพิ่มทุกสัปดาห์',pr:'วันอาทิตย์ 200 บาท · จันทร์–พุธ (เก็บตก) 100 บาท · ไม่ต้องชั่งออก',hr:'TBC',f:'กะพง',tel:'086-411-9065',src:[['Facebook ของบ่อ','https://www.facebook.com/lungdumfishingpage/'],['baanpla (~639 วันก่อน)','https://baanpla.com/listing/%E0%B8%9A%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B8%81%E0%B8%9B%E0%B8%A5%E0%B8%B2%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%9E%E0%B8%87%E0%B8%A5%E0%B8%B8%E0%B8%87%E0%B8%94%E0%B8%B3/']],w:'ราคาวันพฤหัสฯ–เสาร์ TBC · ความเค็มของน้ำ TBC'},
+ {n:'บ่อตกปลากะพง ครูชัช',p:'สมุทรสงคราม',a:'42 ม.3 ซ.วัดสวนแก้ว ต.ลาดใหญ่ อ.เมืองสมุทรสงคราม 75000',ty:'บ่อกะพง + ห้องพัก ริมแม่น้ำ',pr:'ห้องพัก+ตกบุฟเฟ่ต์ 1,300 บาท/คืน (2 คน ลงได้ 2 คัน เข้า 14:00 ออก 12:00 วันถัดไป) · ช่วงราคาในประกาศ 1,400–3,800 บาท',hr:'เปิดทุกวัน',f:'กะพง · มีเหยื่อขาย: กุ้งเป็น กุ้งสด ไส้เดือน ขนมปัง',tel:'',src:[['baanpla (~567 วันก่อน)','https://baanpla.com/listing/%E0%B8%9A%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B8%81%E0%B8%9B%E0%B8%A5%E0%B8%B2%E0%B8%81%E0%B8%B0%E0%B8%9E%E0%B8%87-%E0%B8%84%E0%B8%A3%E0%B8%B9%E0%B8%8A%E0%B8%B1%E0%B8%8A-2/']],w:'น้ำเค็มหรือน้ำกร่อย TBC · เบอร์โทร TBC'},
+ {n:'บ่อกระพงเจ๊หมวย',p:'สมุทรปราการ',a:'บางบ่อ สมุทรปราการ (ที่อยู่ละเอียด TBC)',ty:'บ่อกะพง',pr:'ค่าคันฟรี ชั่งออก 150 บาท/กก.',hr:'TBC',f:'กะพง · เตรียมคันมาเอง มีกระชังให้ยืม ทำอาหารจากปลาที่ตกได้',tel:'',src:[['Lemon8 @vanidafarm','https://www.lemon8-app.com/@vanidafarm/7583518867364872705?region=th']],w:'โพสต์บอกว่าถนนเข้ากำลังซ่อม · ความเค็มของน้ำ TBC'},
+ {n:'วีไอพี ฟิชชิ่ง (VIP Fishing and Food Garden)',p:'สมุทรปราการ',a:'สมุทรปราการ (ที่อยู่ละเอียด TBC)',ty:'บ่อกะพง + สวนอาหาร · มีบ่อเหยื่อปลอม',pr:'ระดับราคา 101–500 บาท (ค่าคันจริง TBC)',hr:'พุธ–อาทิตย์ 08:00–20:00',f:'กะพง เก๋า หมอทะเล',tel:'081-932-0711',src:[['painaidii','https://www.painaidii.com/business/148281/album/']],w:'วันที่ข้อมูล TBC'}
+];
+let sp='all';
+const telA=t=>t?`<a href="tel:${t.replace(/-/g,'')}">โทร ${esc(t)}</a>`:'';
+function renderSpots(){
+ $('spotGrid').innerHTML=S.filter(s=>sp==='all'||s.p===sp).map(s=>`<article class="card spot"><h3>${esc(s.n)}</h3><span class="tag">${esc(s.p)}</span><dl><dt>ที่ตั้ง</dt><dd>${esc(s.a)}</dd><dt>ลักษณะ</dt><dd>${esc(s.ty)}</dd><dt>ราคา</dt><dd>${esc(s.pr)}</dd><dt>เวลาเปิด</dt><dd>${esc(s.hr)}</dd><dt>ปลา/เหยื่อ</dt><dd>${esc(s.f)}</dd><dt>โทร</dt><dd>${s.tel?esc(s.tel):'TBC'}</dd><dt>ที่มา</dt><dd>${s.src.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--c2)">${esc(t)}</a>`).join(' · ')}</dd></dl>${s.w?`<div class="warn">หมายเหตุ: ${esc(s.w)}</div>`:''}<div class="lnk"><a href="#" data-go="${S.indexOf(s)}">ดูโอกาสปลากิน</a>${telA(s.tel)}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n+' '+s.p)}" target="_blank" rel="noopener">ค้นในแผนที่</a></div></article>`).join('');
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{sp=b.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));renderSpots()});
+renderSpots();
+
+/* approximate area centres for each spot (not the pond's exact location) */
+const LL=[[13.55,100.27,'กลาง จ.สมุทรสาคร'],[13.55,100.27,'กลาง จ.สมุทรสาคร'],[13.55,100.27,'กลาง จ.สมุทรสาคร'],[13.55,100.27,'กลาง จ.สมุทรสาคร'],[13.52,100.44,'บางขุนเทียนชายทะเล'],[13.41,100.00,'กลาง อ.เมืองสมุทรสงคราม'],[13.58,100.84,'กลาง อ.บางบ่อ'],[13.60,100.60,'กลาง จ.สมุทรปราการ']];
+const TID=[false,false,false,true,false,false,false,false]; // only ไอวัง says its water rises/falls with the sea
+$('spotGrid').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();goSpot(+a.dataset.go)});
+function goSpot(i){const [la,lo]=LL[i];document.querySelector('[data-t=now]').click();load(la,lo,S[i].n,i);$('actCard').scrollIntoView({behavior:'smooth'})}
+{const g=document.createElement('optgroup');g.label='วังปลาน้ำเค็ม (พิกัดกลางพื้นที่)';S.forEach((s,i)=>{const o=document.createElement('option');o.value='spot:'+i;o.textContent=s.n;g.appendChild(o)});$('preset').appendChild(g)}
+$('preset').onchange=e=>{const v=e.target.value;if(!v)return;if(v.startsWith('spot:'))return goSpot(+v.slice(5));const [a,b]=v.split(',');load(a,b,e.target.selectedOptions[0].text)};
+
+/* astronomy (SunCalc-style low-precision formulas) */
+const rad=Math.PI/180,E=rad*23.4397;
+const dd=t=>t/864e5-0.5+2440588-2451545;
+const RA=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(E)-Math.tan(b)*Math.sin(E),Math.cos(l));
+const DEC=(l,b)=>Math.asin(Math.sin(b)*Math.cos(E)+Math.cos(b)*Math.sin(E)*Math.sin(l));
+const ALT=(H,phi,dc)=>Math.asin(Math.sin(phi)*Math.sin(dc)+Math.cos(phi)*Math.cos(dc)*Math.cos(H));
+const SID=(d,lw)=>rad*(280.16+360.9856235*d)-lw;
+function sunAlt(t,la,lo){const d=dd(t),M=rad*(357.5291+0.98560028*d),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;return ALT(SID(d,-lo*rad)-RA(L,0),la*rad,DEC(L,0))}
+function moonAlt(t,la,lo){const d=dd(t),L=rad*(218.316+13.176396*d),M=rad*(134.963+13.064993*d),F=rad*(93.272+13.229350*d),l=L+rad*6.289*Math.sin(M),b=rad*5.128*Math.sin(F);let h=ALT(SID(d,-lo*rad)-RA(l,b),la*rad,DEC(l,b));const hr=h<0?0:h;return h+0.0002967/Math.tan(hr+0.00312536/(hr+0.08901179))}
+function events(t0,la,lo){
+ const st=2*6e4,N=24*30+1,m=[],s=[];
+ for(let i=0;i<N;i++){const t=t0+i*st;m.push(moonAlt(t,la,lo));s.push(sunAlt(t,la,lo))}
+ const ev={rise:[],set:[],up:[],down:[],sr:[],ss:[]},hm0=0.133*rad,hs0=-0.833*rad;
+ const cross=(a,h0,up,dn)=>{for(let i=1;i<N;i++){const x=a[i-1]-h0,y=a[i]-h0;if(x<0&&y>=0)up.push(t0+(i-1+x/(x-y))*st);if(x>=0&&y<0)dn.push(t0+(i-1+x/(x-y))*st)}};
+ cross(m,hm0,ev.rise,ev.set);cross(s,hs0,ev.sr,ev.ss);
+ for(let i=1;i<N-1;i++){if(m[i]>m[i-1]&&m[i]>=m[i+1])ev.up.push(t0+i*st);if(m[i]<m[i-1]&&m[i]<=m[i+1])ev.down.push(t0+i*st)}
+ return ev;
+}
+const ageAt=t=>{const syn=29.530588853;return((t/864e5-Date.UTC(2000,0,6,18,14)/864e5)%syn+syn)%syn};
+const pad=n=>String(n).padStart(2,'0');
+const HM=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const key=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':00'};
+const LV=[[75,'ดีมาก','#e8452c'],[55,'ดี','#f7e463'],[35,'ปานกลาง','#4fc1c6'],[0,'ต่ำ','#3b4fd8']];
+const lvl=v=>LV.find(x=>v>=x[0]);
+
+function dayBtns(){const now=new Date();$('days').innerHTML=[0,1,2].map(i=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);return `<button data-d="${i}" class="${i===day?'on':''}">${i===0?'วันนี้':i===1?'พรุ่งนี้':'มะรืน'} ${d.getDate()}/${d.getMonth()+1}</button>`}).join('')}
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;day=+b.dataset.d;renderAct()});
+
+function renderAct(){
+ dayBtns();
+ if(!cur){$('actEmpty').style.display='block';return}
+ $('actEmpty').style.display='none';
+ const {lat,lon}=cur, now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()+day).getTime();
+ const ev=events(t0,lat,lon), age=ageAt(t0+432e5), syn=29.530588853;
+ const nearPhase=Math.min(age,syn-age,Math.abs(age-syn/2))<=2.5;
+ const isSpot=cur.spot!=null, tidal=isSpot?TID[cur.spot]:true;
+ const W=last.w?.hourly, wi={}; if(W) W.time.forEach((t,i)=>wi[t]=i);
+ const MH=last.m?.hourly, mi={}; if(MH) MH.time.forEach((t,i)=>mi[t]=i);
+ let maxRate=0; const rate=k=>{const i=mi[k];if(i==null)return null;const a=MH.sea_level_height_msl[i-1],b=MH.sea_level_height_msl[i+1];return a==null||b==null?null:Math.abs(b-a)};
+ if(MH&&tidal) for(let h=0;h<24;h++){const r=rate(key(t0+h*36e5));if(r!=null)maxRate=Math.max(maxRate,r)}
+ const tw=+$('tWind').value||0, near=(t,arr,w)=>arr.some(x=>Math.abs(t-x)<=w*6e4);
+ const slots=[];
+ for(let i=0;i<96;i++){
+  const t=t0+i*9e5+4.5e5, k=key(t), why=[]; let v=20;
+  if(near(t,ev.up.concat(ev.down),60)){v+=35;why.push('ช่วงหลัก')}
+  if(near(t,ev.rise.concat(ev.set),30)){v+=20;why.push('ช่วงรอง')}
+  if(near(t,ev.sr.concat(ev.ss),45)){v+=20;why.push('อาทิตย์ขึ้น/ตก')}
+  if(nearPhase) v+=10;
+  if(maxRate>0){const r=rate(k);if(r!=null){const p=r/maxRate;v+=Math.round(15*p);if(p>0.6)why.push('น้ำเดิน')}}
+  if(W&&wi[k]!=null){const j=wi[k];if(W.weather_code[j]>=95){v-=40;why.push('พายุ')}if(W.wind_speed_10m[j]>=tw){v-=20;why.push('ลมแรง')}if((W.precipitation_probability[j]??0)>=70){v-=10;why.push('ฝน')}}
+  slots.push({t:t-4.5e5,v:Math.max(0,Math.min(100,v)),why});
+ }
+ $('strip').innerHTML=slots.map(s=>`<i style="background:${lvl(s.v)[2]}" title="${HM(s.t)} ${lvl(s.v)[1]} (${s.v})"></i>`).join('');
+ const win=[];let c=null;
+ slots.forEach(s=>{if(s.v>=55){if(!c){c={a:s.t,b:s.t+9e5,pk:s.v,why:new Set(s.why)};win.push(c)}else{c.b=s.t+9e5;c.pk=Math.max(c.pk,s.v);s.why.forEach(x=>c.why.add(x))}}else c=null});
+ win.sort((x,y)=>y.pk-x.pk);
+ $('best').innerHTML=win.length?win.slice(0,4).sort((x,y)=>x.a-y.a).map(w=>`<div style="border-left-color:${lvl(w.pk)[2]}"><b>${HM(w.a)}–${HM(w.b)}</b>${lvl(w.pk)[1]} · สูงสุด ${w.pk}/100<br><small>${esc([...w.why].join(' + '))}</small></div>`).join(''):'<div style="border-left-color:#3b4fd8"><b>ไม่มีช่วงระดับ "ดี"</b><small>ดูแถบสีด้านล่างเพื่อหาช่วงที่ดีที่สุดของวัน</small></div>';
+ const L=(a,lab)=>a.map(t=>`<span>${lab} ${HM(t)}</span>`).join('');
+ $('astro').innerHTML=L(ev.up,'จันทร์ผ่านจุดสูงสุด')+L(ev.down,'จันทร์ผ่านจุดต่ำสุด')+L(ev.rise,'จันทร์ขึ้น')+L(ev.set,'จันทร์ตก')+L(ev.sr,'อาทิตย์ขึ้น')+L(ev.ss,'อาทิตย์ตก')+`<span>ดวงจันทร์สว่าง ${Math.round((1-Math.cos(2*Math.PI*age/syn))/2*100)}%</span>`;
+ $('actPlace').textContent='· '+(cur.label||(lat.toFixed(2)+', '+lon.toFixed(2)));
+ const n=[];
+ if(isSpot) n.push(`ใช้พิกัดโดยประมาณของพื้นที่ (${LL[cur.spot][2]}) ไม่ใช่ตำแหน่งบ่อจริง เวลาคลาดไม่กี่นาที`);
+ if(isSpot&&!tidal) n.push('บ่อนี้ยังไม่รู้ว่าน้ำขึ้นลงตามทะเลหรือไม่ จึงไม่ได้นับเรื่องน้ำเดิน · บ่อที่ปล่อยปลา ช่วงเวลาที่บ่อลงปลาหรือให้อาหารมีผลมาก ควรถามบ่อ');
+ if(!W) n.push('ยังไม่มีข้อมูลอากาศ/น้ำขึ้นลงสด จึงคิดจากดวงจันทร์และดวงอาทิตย์อย่างเดียว');
+ else if(day>0&&!W.time.some(t=>t.startsWith(key(t0).slice(0,10)))) n.push('วันนี้ยังไม่มีพยากรณ์อากาศ');
+ $('actNote').textContent=n.join(' · ');
+}
+renderAct();
+}
+</script>
+</body>
+</html>
