@@ -57,7 +57,18 @@ main{flex:1;padding-bottom:16px}
 .badge{background:var(--green);border-radius:16px;padding:8px 16px;text-align:center;color:#fff}
 .badge b{font:700 32px/1.05 "Prompt",sans-serif}.badge b small{font-size:.5em;color:inherit}
 .blbl{text-align:center;font-size:13px;color:#d6e0f7;margin-top:6px}.blbl b{display:block;font:600 17px "Prompt",sans-serif;color:#86efac}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.tiles .tl{cursor:pointer;position:relative;transition:background .15s}.tiles .tl:hover,.tiles .tl:focus-visible{background:rgba(255,255,255,.16);outline:2px solid #93c5fd;outline-offset:1px}
+.tiles .tl::after{content:"›";position:absolute;top:6px;right:9px;color:#93a9d6;font-size:16px}
+.tlh{margin:8px 0 0;font-size:12px;color:#b9c8ea;text-align:center}
+.mch{width:100%;height:auto;display:block}.mch text{font:11px Sarabun,sans-serif;fill:var(--mute)}
+.mtl{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.mtl b{font:700 24px/1.25 "Prompt",sans-serif}.mtl span{background:var(--soft);border-radius:8px;padding:2px 8px;font-size:13px}.mtl span{color:var(--mute)}
+.md{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.md:last-child{border:0}
+.md>b{font:600 15px "Prompt",sans-serif}.md>b small{display:block;font:400 12px Sarabun,sans-serif;color:var(--mute)}
+.md .v{font:600 16px "Prompt",sans-serif}.md .s{font-size:13px;color:var(--mute);grid-column:2}
+.tx{display:flex;flex-wrap:wrap;gap:6px;grid-column:2}.tx span{font:500 13px "Prompt",sans-serif;border-radius:8px;padding:3px 8px;background:var(--soft)}.tx .hi{background:#dbeafe;color:#1e40af}.tx .lo{background:#fef3c7;color:#92400e}
+.mtabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.mtabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 14px;font:500 14px "Prompt",sans-serif;color:var(--ink);min-height:40px;cursor:pointer}.mtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tiles div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 4px;text-align:center}
 .tiles small{color:#c4d1ee;display:block}.tiles svg{width:28px;height:28px;margin:4px auto}
 .tiles b{display:block;font:600 18px/1.2 "Prompt",sans-serif}.tiles i{font-style:normal;font-size:12px;color:#b9c8ea}
@@ -76,6 +87,16 @@ main{flex:1;padding-bottom:16px}
 .days div{display:grid;grid-template-columns:4.6em 30px 2.8em minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .days div:last-child{border:0}.days svg{width:30px;height:30px}.days .pp{color:#2b7de9}
 .rng{height:6px;border-radius:9px;background:var(--soft);position:relative}.rng i{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#60a5fa,#f59e0b)}
+.fw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.fw:last-child{border:0}.fw .tm{font:600 17px "Prompt",sans-serif;color:var(--navy)}.fw .tm em{font:600 12px "Prompt",sans-serif;font-style:normal;background:var(--navy);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}
+.fw small{grid-column:1/3;color:var(--mute);font-size:13px;line-height:1.45}.fw small b{color:#c2410c}
+.f7 .ch{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px}.f7 .ch span{font:500 12px "Prompt",sans-serif;color:#fff;border-radius:7px;padding:2px 7px}
+.f7{display:grid;gap:6px}
+.f7 div{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--soft)}
+.f7 div.best{box-shadow:inset 0 0 0 2px var(--green)}
+.f7 b{font:600 15px "Prompt",sans-serif}.f7 .bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.f7 .bar i{display:block;height:100%;border-radius:9px}
+.f7 .sc7{font:700 18px "Prompt",sans-serif;min-width:2.2em;text-align:right}
+.f7 small{grid-column:2/4}
 .note{font-size:13px;color:var(--mute);margin:8px 16px}
 
 .row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
@@ -219,16 +240,21 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
    <div><div class="badge"><b id="hS"></b></div><div class="blbl"><b id="hSL"></b>เหมาะกับการตกปลา</div></div>
   </div>
   <div class="tiles">
-   <div><small>ลม</small><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a4 4 0 1 0-4-4M4 18h21a4 4 0 1 1-4 4M4 24h10"/></svg><b id="tW"></b><i id="tW2"></i></div>
-   <div><small>ฝน</small><svg viewBox="0 0 32 32"><path d="M8 18a6 6 0 0 1 .7-12 8 8 0 0 1 15.2 2.6A4.7 4.7 0 0 1 24 18z" fill="#e2e9f6"/><g stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"><path d="M11 22l-1.5 4M16 22l-1.5 4M21 22l-1.5 4"/></g></svg><b id="tR"></b><i id="tR2"></i></div>
-   <div><small>อุณหภูมิ</small><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2"><path d="M13 5a3 3 0 0 1 6 0v13a6 6 0 1 1-6 0z"/><circle cx="16" cy="22" r="2.5" fill="#f87171" stroke="none"/><path d="M16 20v-9" stroke="#f87171"/></svg><b id="tT"></b><i id="tT2"></i></div>
-   <div><small>คลื่น</small><svg viewBox="0 0 32 32" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"><path d="M4 22c4 0 4-3 8-3s4 3 8 3 4-3 8-3M6 15c0-6 8-9 13-5-4 0-6 3-4 6"/></svg><b id="tV"></b><i id="tV2"></i></div>
+   <div class="tl" role="button" tabindex="0" data-met="wind" aria-label="ลม ดูพยากรณ์ 7 วัน"><small>ลม</small><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a4 4 0 1 0-4-4M4 18h21a4 4 0 1 1-4 4M4 24h10"/></svg><b id="tW"></b><i id="tW2"></i></div>
+   <div class="tl" role="button" tabindex="0" data-met="rain" aria-label="ฝน ดูพยากรณ์ 7 วัน"><small>ฝน</small><svg viewBox="0 0 32 32"><path d="M8 18a6 6 0 0 1 .7-12 8 8 0 0 1 15.2 2.6A4.7 4.7 0 0 1 24 18z" fill="#e2e9f6"/><g stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"><path d="M11 22l-1.5 4M16 22l-1.5 4M21 22l-1.5 4"/></g></svg><b id="tR"></b><i id="tR2"></i></div>
+   <div class="tl" role="button" tabindex="0" data-met="temp" aria-label="อุณหภูมิ ดูพยากรณ์ 7 วัน"><small>อุณหภูมิ</small><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2"><path d="M13 5a3 3 0 0 1 6 0v13a6 6 0 1 1-6 0z"/><circle cx="16" cy="22" r="2.5" fill="#f87171" stroke="none"/><path d="M16 20v-9" stroke="#f87171"/></svg><b id="tT"></b><i id="tT2"></i></div>
+   <div class="tl" role="button" tabindex="0" data-met="wave" aria-label="คลื่น ดูพยากรณ์ 7 วัน"><small>คลื่น</small><svg viewBox="0 0 32 32" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"><path d="M4 22c4 0 4-3 8-3s4 3 8 3 4-3 8-3M6 15c0-6 8-9 13-5-4 0-6 3-4 6"/></svg><b id="tV"></b><i id="tV2"></i></div>
+   <div class="tl" role="button" tabindex="0" data-met="tide" aria-label="น้ำขึ้นน้ำลง ดูพยากรณ์ 7 วัน"><small>น้ำขึ้นลง</small><svg viewBox="0 0 32 32" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24c3 0 3-2 6.5-2s3.5 2 6.5 2 3-2 6.5-2 3.5 2 6.5 2" stroke="#60a5fa"/><path d="M11 16V5M7 9l4-4 4 4" stroke="#fff"/><path d="M21 5v11M17 12l4 4 4-4" stroke="#fff"/></svg><b id="tH"></b><i id="tH2"></i></div>
+   <div class="tl" role="button" tabindex="0" data-met="cur" aria-label="กระแสน้ำ ดูพยากรณ์ 7 วัน"><small>กระแสน้ำ</small><svg viewBox="0 0 32 32" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h20M18 6l5 5-5 5"/><path d="M3 21h14M13 17l4 4-4 4" stroke="#fff"/></svg><b id="tC"></b><i id="tC2"></i></div>
   </div>
+  <p class="tlh">แตะช่องไหนก็ได้ เพื่อดูพยากรณ์ 7 วันของค่านั้น</p>
  </div>
  <section class="card lift">
   <div class="hd"><h2>พยากรณ์รายชั่วโมง</h2><small>24 ชั่วโมงข้างหน้า</small></div>
   <div class="hours" id="hours"></div>
-  <div class="win"><b>ช่วงเวลาที่แนะนำ</b><span class="tm" id="wT"></span><small id="wWhy"></small></div>
+  <div class="hd" style="margin-top:12px"><h2>ช่วงเวลาที่ปลากินเหยื่อ</h2><small>วันนี้ ถึง พรุ่งนี้</small></div>
+  <div id="fwHome"></div>
+  <p class="mute" style="margin:6px 0 0">คิดจากเวลาอาทิตย์ขึ้น/ตก ตำแหน่งดวงจันทร์ (ช่วงหลัก/ช่วงรอง) น้ำเดิน (หมายทะเล) แล้วหักคะแนนเมื่อลม ฝน หรือคลื่นไม่เป็นใจ</p>
  </section>
  <section class="card">
   <div class="hd"><h2 id="nearH">หมายอื่นในจังหวัด</h2><button class="link" data-go="map">ดูทั้งหมด ›</button></div>
@@ -239,8 +265,9 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <div class="days" id="days"></div>
  </section>
  <section class="card">
-  <div class="hd"><h2>รายงานล่าสุดจากนักตกปลา</h2><button class="link" data-go="reports">ดูทั้งหมด ›</button></div>
-  <div id="repHome"></div>
+  <div class="hd"><h2>ความเหมาะในการตกปลา 7 วัน</h2><small id="f7Spot"></small></div>
+  <div class="f7" id="f7"></div>
+  <p class="mute" style="margin:8px 0 0">คะแนนของแต่ละวันคือช่วง 3 ชั่วโมงที่ดีที่สุดระหว่าง 05:00–20:00 น.</p>
  </section>
  <p class="note" id="srcNote"></p>
 </section>
@@ -342,6 +369,16 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
  <div style="padding:12px 12px 0"><input class="srch" id="pkQ" type="search" placeholder="ค้นหาจังหวัด ชื่อหมาย หรือชนิดปลา" aria-label="ค้นหาจังหวัดหรือหมาย"></div>
  <div class="chips" id="pkChips" hidden></div>
  <section class="card" id="pkBody"></section>
+</div></div>
+
+<!-- 7-day detail for one weather / sea value -->
+<div class="sheet" id="met" role="dialog" aria-modal="true" aria-labelledby="mtH"><div class="in">
+ <div class="shd">
+  <button id="mtBack" aria-label="ย้อนกลับ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <div class="grow"><h2 id="mtH"></h2><small id="mtSub"></small></div>
+ </div>
+ <div class="mtabs" id="mtTabs"></div>
+ <div id="mtBody"></div>
 </div></div>
 
 <!-- spot detail -->
@@ -462,9 +499,13 @@ function sample(sp){if(SMP[sp.id])return SMP[sp.id];const d0=new Date();d0.setHo
  for(let i=0;i<168;i++){const t=new Date(d0.getTime()+i*36e5),h=t.getHours(),day=Math.floor(i/24),r=((sd*(day+3))%40);
   const pop=Math.max(0,Math.min(90,r+(h>=14&&h<=18?18:0)-10));
   H.push({t,temp:Math.round(27+4*Math.sin((h-9)/24*2*Math.PI)+(sd%3)-1),code:pop>55?61:pop>30?2:1,wind:Math.round(7+6*Math.sin((h-4)/24*2*Math.PI)+(sd+day)%5+(hash(sp.id)%3)),pop,wave:sea?Math.round((0.3+0.25*Math.sin((h+day)/5)+((sd+day)%4)/10)*10)/10:null})}
+ if(sea){const amp=0.5+(sd%5)/10,ph=sd%12,lv=i=>amp*(0.65*Math.sin(2*Math.PI*(i+ph)/12.42)+0.45*Math.sin(2*Math.PI*(i+ph)/23.93)),cd=(hash(sp.id)%8)*45;
+  H.forEach((x,i)=>{x.tide=Math.round(lv(i)*100)/100;const dv=lv(i+0.5)-lv(i-0.5);x.cur=Math.round(Math.abs(dv)*2.2*10)/10;x.curd=dv>=0?cd:(cd+180)%360})}
  return SMP[sp.id]=H}
 function fromApi(f,m){const H=f.hourly.time.map((x,i)=>({t:new Date(x),temp:Math.round(f.hourly.temperature_2m[i]),code:f.hourly.weather_code[i],wind:Math.round(f.hourly.wind_speed_10m[i]),dirn:f.hourly.wind_direction_10m[i],gust:Math.round(f.hourly.wind_gusts_10m[i]),pop:f.hourly.precipitation_probability[i]??0,rain:f.hourly.precipitation[i]??0,feel:Math.round(f.hourly.apparent_temperature[i]),wave:null}));
- if(m&&m.hourly){const ix={};m.hourly.time.forEach((x,i)=>ix[x]=m.hourly.wave_height[i]);f.hourly.time.forEach((x,i)=>{if(ix[x]!=null)H[i].wave=Math.round(ix[x]*10)/10})}
+ if(m&&m.hourly){const M=m.hourly,ix={};M.time.forEach((x,i)=>ix[x]=i);const g=(k,j)=>M[k]?M[k][j]:null;
+  f.hourly.time.forEach((x,i)=>{const j=ix[x];if(j==null)return;const wv=g('wave_height',j),tl=g('sea_level_height_msl',j),cv=g('ocean_current_velocity',j);
+   if(wv!=null)H[i].wave=Math.round(wv*10)/10;if(tl!=null)H[i].tide=Math.round(tl*100)/100;if(cv!=null){H[i].cur=Math.round(cv*10)/10;H[i].curd=g('ocean_current_direction',j)}})}
  return H}
 function hourScore(x){const h=x.t.getHours();let s=72;
  s+=h>=5&&h<=8||h>=16&&h<=19?16:h>=20&&h<=23?6:h<=4?-6:0;
@@ -478,7 +519,7 @@ const spotScore=sp=>{const H=hoursOf(sp);return hourScore(H[nowIdx(H)])};
 const HQ='hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,precipitation&timezone=Asia%2FBangkok';
 async function load(){const sp=SM[cur],[la,lo]=llOf(sp);W=ALL[cur]||sample(sp);live=!!ALL[cur];renderHome();if(ALL[cur])return;
  try{const f=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&${HQ}&forecast_days=7`)).json();
-  let m=null;if(isSea(sp)){try{m=await (await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=wave_height&timezone=Asia%2FBangkok&forecast_days=7`)).json()}catch(e){}}
+  let m=null;if(isSea(sp)){try{m=await (await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=wave_height,sea_level_height_msl,ocean_current_velocity,ocean_current_direction&timezone=Asia%2FBangkok&forecast_days=7`)).json()}catch(e){}}
   if(f&&f.hourly&&sp.id===cur){W=fromApi(f,m);ALL[cur]=W;live=true;renderHome();renderMap()}}catch(e){}
  if(live&&!loadAll.done)loadAll()}
 async function loadAll(){loadAll.done=true;try{const P=PROVS;const r=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${P.map(p=>PV[p][0]).join(',')}&longitude=${P.map(p=>PV[p][1]).join(',')}&${HQ}&forecast_days=2`)).json();
@@ -494,12 +535,22 @@ function renderHome(){const sp=SM[cur],H=W,i=nowIdx(H),x=H[i],s=hourScore(x);
  $('tR').textContent=`${x.pop}%`;$('tR2').textContent=x.rain!=null?`${x.rain} mm`:'โอกาสฝน';
  $('tT').textContent=`${x.temp}°`;$('tT2').textContent=x.feel!=null?`รู้สึก ${x.feel}°`:'องศา';
  $('tV').textContent=x.wave!=null?`${x.wave} m`:'—';$('tV2').textContent=x.wave!=null?(x.wave<0.5?'คลื่นต่ำ':x.wave<1.25?'คลื่นเล็ก':'คลื่นแรง'):(isSea(sp)?'ไม่มีข้อมูล':'น้ำจืด');
+ const nx=H[i+1];if(x.tide!=null&&nx&&nx.tide!=null){const up=nx.tide>=x.tide,ne=tideExt(H).find(e=>e.t>Date.now());$('tH').textContent=up?'น้ำขึ้น ↑':'น้ำลง ↓';$('tH2').textContent=ne?`${ne.hi?'ขึ้นสุด':'ลงสุด'} ${HM(ne.t)}`:`${x.tide} m`}
+ else{$('tH').textContent='—';$('tH2').textContent=isSea(sp)?'ไม่มีข้อมูล':'น้ำจืด'}
+ if(x.cur!=null){const fl=flowAt(H,i);$('tC').textContent=`${x.cur.toFixed(1)} km/h`;$('tC2').textContent=fl||(x.curd!=null?`ไหลไป${dirTh(x.curd)}`:curLbl(x.cur))}else{$('tC').textContent='—';$('tC2').textContent=isSea(sp)?'ไม่มีข้อมูล':'น้ำจืด'}
+ if($('met').classList.contains('on'))renderMet();
  $('hours').innerHTML=H.slice(i,i+24).map((y,k)=>`<div class="${k?'':'on'}">${k?pad(y.t.getHours())+':00':'ตอนนี้'}${icon(y.code,y.t.getHours())}<b>${y.temp}°</b><small>${y.wind} km/h</small><br><span class="pill" style="background:${col(hourScore(y))}">${hourScore(y)}</span></div>`).join('');
- const b=bestWin(H,i);
- if(b){$('wT').textContent=b.txt;$('wWhy').textContent=b.why}
+ $('fwHome').innerHTML=fwHtml(sp);
  const D=[];const t0=new Date();t0.setHours(0,0,0,0);for(let d=0;d<7;d++){const day=H.filter(y=>Math.floor((y.t-t0)/864e5)===d);if(!day.length)continue;const mid=day.find(y=>y.t.getHours()===12)||day[0];D.push({t:day[0].t,code:mid.code,max:Math.max(...day.map(y=>y.temp)),min:Math.min(...day.map(y=>y.temp)),pop:Math.max(...day.map(y=>y.pop||0))})}
  const lo=Math.min(...D.map(d=>d.min)),hi=Math.max(...D.map(d=>d.max)),sp2=Math.max(1,hi-lo);
  $('days').innerHTML=D.map((d,k)=>`<div><b>${k===0?'วันนี้':k===1?'พรุ่งนี้':THD[d.t.getDay()]}</b>${icon(d.code)}<span class="pp">${d.pop}%</span><span class="rng"><i style="left:${(d.min-lo)/sp2*100}%;right:${(hi-d.max)/sp2*100}%"></i></span><span>${d.min}°/${d.max}°</span></div>`).join('');
+ /* fishing suitability, next 7 days: feeding periods per day (sun, moon, tide) scored with weather */
+ const F7=[];for(let d=0;d<7;d++){const t=new Date(t0);t.setDate(t.getDate()+d);const ws=feedWins(sp,d);if(!ws.length)continue;
+  const age=ageAt(t.getTime()+432e5),ph=age<=2||age>=SYN-2?'เดือนมืด':Math.abs(age-SYN/2)<=2?'เดือนเพ็ญ':'';
+  F7.push({d,t,s:Math.max(...ws.map(w=>w.s)),ws,ph})}
+ const top=F7.reduce((m,x)=>!m||x.s>m.s?x:m,null);
+ $('f7Spot').textContent=sp.n;
+ $('f7').innerHTML=F7.map(x=>`<div class="${x===top?'best':''}"><b>${x.d===0?'วันนี้':x.d===1?'พรุ่งนี้':THD[x.t.getDay()]}<br><small style="grid-column:auto">${x.t.getDate()}/${x.t.getMonth()+1}</small></b><span class="bar"><i style="width:${x.s}%;background:${col(x.s)}"></i></span><span class="sc7" style="color:${col(x.s)}">${x.s}</span><span class="ch">${x.ws.map(w=>`<span style="background:${col(w.s)}" title="${esc(w.why)}">${HM(w.a)}–${HM(w.b)}</span>`).join('')}</span><small>${lbl(x.s)} · ${x.ws.length} ช่วงปลากิน${x.ph?' · '+x.ph+' ปลากินดีขึ้น':''}${x===top?' · <b style="font-size:13px;color:var(--green)">วันที่ดีที่สุด</b>':''}</small></div>`).join('')||'<p class="mute">ไม่มีข้อมูลพยากรณ์</p>';
  $('srcNote').textContent=live?'ข้อมูลอากาศจาก Open-Meteo (อัปเดตทุกชั่วโมง) · คะแนนเป็นแนวทาง ไม่รับประกันผล':'กำลังแสดงข้อมูลตัวอย่าง เพราะหน้านี้ดึงข้อมูลอากาศจากเว็บอื่นไม่ได้ เมื่อเปิดจากเว็บของคุณเอง (เช่น GitHub Pages) จะเป็นข้อมูลจริงจาก Open-Meteo';
  renderNear()}
 function bestWin(H,i){let best=null;for(let k=i;k<Math.min(H.length-3,i+36);k++){const h=H[k].t.getHours();if(h<5||h>17)continue;const a=(hourScore(H[k])+hourScore(H[k+1])+hourScore(H[k+2]))/3;if(!best||a>best.a)best={k,a}}
@@ -549,6 +600,98 @@ let shId=null,shTab='ov',pickAfter=false;
 function openSpot(id,fromPick){shId=id;shTab='ov';pickAfter=!!fromPick;$('sheet').classList.add('on');document.body.style.overflow='hidden';renderSheet();$('sheet').scrollTop=0;$('shBack').focus()}
 function closeSpot(){$('sheet').classList.remove('on');if(!$('pick').classList.contains('on'))document.body.style.overflow=''}
 const T=v=>v&&v!=='TBC'?v:'';
+
+/* ---------- feeding periods: sun + moon (solunar) + tide, adjusted for weather ---------- */
+const rad=Math.PI/180,EC=rad*23.4397,SYN=29.530588853;
+const dd=t=>t/864e5-0.5+2440588-2451545;
+const RA=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(EC)-Math.tan(b)*Math.sin(EC),Math.cos(l));
+const DEC=(l,b)=>Math.asin(Math.sin(b)*Math.cos(EC)+Math.cos(b)*Math.sin(EC)*Math.sin(l));
+const ALT=(H,phi,dc)=>Math.asin(Math.sin(phi)*Math.sin(dc)+Math.cos(phi)*Math.cos(dc)*Math.cos(H));
+const SID=(d,lw)=>rad*(280.16+360.9856235*d)-lw;
+function sunAlt(t,la,lo){const d=dd(t),M=rad*(357.5291+0.98560028*d),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;return ALT(SID(d,-lo*rad)-RA(L,0),la*rad,DEC(L,0))}
+function moonAlt(t,la,lo){const d=dd(t),L=rad*(218.316+13.176396*d),M=rad*(134.963+13.064993*d),F=rad*(93.272+13.229350*d),l=L+rad*6.289*Math.sin(M),b=rad*5.128*Math.sin(F);let h=ALT(SID(d,-lo*rad)-RA(l,b),la*rad,DEC(l,b));const hr=h<0?0:h;return h+0.0002967/Math.tan(hr+0.00312536/(hr+0.08901179))}
+const EVC={};
+function events(t0,la,lo){const ck=t0+'|'+la+'|'+lo;if(EVC[ck])return EVC[ck];
+ const stp=2*6e4,N=27*30+1,m=[],s=[];for(let i=0;i<N;i++){const t=t0+i*stp;m.push(moonAlt(t,la,lo));s.push(sunAlt(t,la,lo))}
+ const ev={rise:[],set:[],up:[],down:[],sr:[],ss:[]},hm0=0.133*rad,hs0=-0.833*rad;
+ const cross=(a,h0,u,dn)=>{for(let i=1;i<N;i++){const x=a[i-1]-h0,y=a[i]-h0;if(x<0&&y>=0)u.push(t0+(i-1+x/(x-y))*stp);if(x>=0&&y<0)dn.push(t0+(i-1+x/(x-y))*stp)}};
+ cross(m,hm0,ev.rise,ev.set);cross(s,hs0,ev.sr,ev.ss);
+ for(let i=1;i<N-1;i++){if(m[i]>m[i-1]&&m[i]>=m[i+1])ev.up.push(t0+i*stp);if(m[i]<m[i-1]&&m[i]<=m[i+1])ev.down.push(t0+i*stp)}
+ return EVC[ck]=ev}
+const ageAt=t=>((t/864e5-Date.UTC(2000,0,6,18,14)/864e5)%SYN+SYN)%SYN;
+const HM=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+/* which of the spot's fish tend to feed in each kind of period */
+const FEED={sun:['kapong','chon','chado','sak','gt','krasoop','kulao','insee','kapongdaeng','krai','mo','nin','tapian'],night:['muek','kot','boo','krai','sawai','buek','thepha','kapong'],tide:['kapong','kulao','kao','kapongdaeng','sai','sak'],moon:null};
+function feedWins(sp,d){const t0=new Date();t0.setHours(0,0,0,0);t0.setDate(t0.getDate()+d);const T0=t0.getTime(),[la,lo]=llOf(sp),ev=events(T0-3*36e5,la,lo),P=[],M=6e4;
+ ev.up.forEach(t=>P.push({a:t-60*M,b:t+60*M,p:3,k:'moon',w:'ช่วงหลัก: ดวงจันทร์อยู่ตรงศีรษะ'}));
+ ev.down.forEach(t=>P.push({a:t-60*M,b:t+60*M,p:3,k:'moon',w:'ช่วงหลัก: ดวงจันทร์อยู่ใต้เท้า'}));
+ ev.rise.forEach(t=>P.push({a:t-30*M,b:t+30*M,p:2,k:'moon',w:'ช่วงรอง: จันทร์ขึ้น'}));
+ ev.set.forEach(t=>P.push({a:t-30*M,b:t+30*M,p:2,k:'moon',w:'ช่วงรอง: จันทร์ตก'}));
+ ev.sr.forEach(t=>P.push({a:t-30*M,b:t+75*M,p:3,k:'sun',w:'เช้ามืด อาทิตย์ขึ้น'}));
+ ev.ss.forEach(t=>P.push({a:t-75*M,b:t+30*M,p:3,k:'sun',w:'พลบค่ำ อาทิตย์ตก'}));
+ const td=hoursOf(sp).filter(x=>x.tide!=null).map(x=>({t:x.t,h:x.tide}));if(td.length>2&&isSea(sp)){const r=td.map((x,i)=>i&&i<td.length-1?Math.abs(td[i+1].h-td[i-1].h):0),mx=Math.max(...r);if(mx>0.05){let run=null;const fl=()=>{if(run!=null){const t=td[run].t.getTime();P.push({a:t-60*M,b:t+60*M,p:2,k:'tide',w:'น้ำเดินแรง'})}run=null};td.forEach((x,i)=>{if(r[i]>=0.65*mx){if(run==null||r[i]>r[run])run=i}else fl()});fl()}}
+ const L=P.filter(x=>x.b>T0&&x.a<T0+864e5).sort((x,y)=>x.a-y.a),W2=[];
+ L.forEach(x=>{const c=W2[W2.length-1];if(c&&x.a<=c.b){c.b=Math.max(c.b,x.b);c.p+=x.p;c.k.add(x.k);c.w.push(x.w)}else W2.push({a:x.a,b:x.b,p:x.p,k:new Set([x.k]),w:[x.w]})});
+ const age=ageAt(T0+432e5),ph=age<=2||age>=SYN-2?'ช่วงเดือนมืด':Math.abs(age-SYN/2)<=2?'ช่วงเดือนเพ็ญ':'';
+ const H=hoursOf(sp),{ids}=spotFish(sp);
+ return W2.map(w=>{const mid=(w.a+w.b)/2,x=H.find(y=>Math.abs(y.t.getTime()-mid)<=18e5),bad=[];let v=35+Math.min(w.p,6)*9+(ph?6:0);
+  if(x){if(x.code>=95){v-=30;bad.push('มีพายุ')}if(x.wind>25){v-=20;bad.push('ลมแรง')}else if(x.wind>18){v-=10;bad.push('ลมค่อนข้างแรง')}if((x.pop||0)>=70){v-=10;bad.push('ฝนมาก')}if(x.wave!=null&&x.wave>1.5){v-=20;bad.push('คลื่นแรง')}}
+  const hr=new Date(mid).getHours(),night=hr>=19||hr<5;
+  const pref=night?FEED.night:w.k.has('sun')?FEED.sun:w.k.has('tide')?FEED.tide:null;
+  let sel=pref?ids.filter(f=>pref.includes(f)):ids.filter(f=>!FEED.night.includes(f)||FEED.sun.includes(f));if(!sel.length)sel=ids;
+  const fish=sel.map(f=>FM[f].n.replace(/^ปลา/,''));
+  return {a:w.a,b:w.b,s:Math.max(10,Math.min(95,Math.round(v))),why:[...new Set(w.w)].concat(ph?[ph]:[]).join(' + '),bad:bad.join(', '),night,fish:fish.slice(0,4)}})}
+const fwRow=(w,pre)=>`<div class="fw"><span class="tm">${pre?`<em>${pre}</em> `:''}${HM(w.a)}–${HM(w.b)}</span><span class="pill" style="background:${col(w.s)}">${lbl(w.s)}</span><small>${esc(w.why)}${w.night?' · กลางคืน':''}${w.bad?` · <b>${esc(w.bad)}</b>`:''}${w.fish.length?`<br>เหมาะกับ: ${esc(w.fish.join(', '))}`:''}</small></div>`;
+function fwHtml(sp){const now=Date.now(),a=feedWins(sp,0).filter(w=>w.b>now);let h=a.map(w=>fwRow(w,w.a<=now?'ตอนนี้':''));if(a.length<3)h=h.concat(feedWins(sp,1).slice(0,4-a.length).map(w=>fwRow(w,'พรุ่งนี้')));return h.join('')||'<p class="mute">ไม่มีข้อมูล</p>'}
+/* ---------- 7-day detail per value (tap a tile) ---------- */
+const DTH=['เหนือ','ตะวันออกเฉียงเหนือ','ตะวันออก','ตะวันออกเฉียงใต้','ใต้','ตะวันตกเฉียงใต้','ตะวันตก','ตะวันตกเฉียงเหนือ'],dirTh=d=>d==null?'':DTH[Math.round(d/45)%8];
+const curLbl=v=>v<0.5?'กระแสอ่อน':v<1.5?'กระแสปานกลาง':'กระแสแรง';
+/* tidal flow from the rate the water level changes: strongest mid-tide, slack at high/low */
+const tRate=(H,i)=>{const a=H[i-1],b=H[i+1];return a&&b&&a.tide!=null&&b.tide!=null?Math.abs(b.tide-a.tide)/2:null};
+function flowAt(H,i){const r=tRate(H,i);if(r==null)return '';let mx=0;for(let k=Math.max(1,i-12);k<Math.min(H.length-1,i+13);k++){const q=tRate(H,k);if(q!=null&&q>mx)mx=q}if(!mx)return '';const p=r/mx;return p>=0.7?'น้ำเดินแรง':p>=0.35?'น้ำเดิน':'น้ำนิ่ง (น้ำสวิง)'}
+function tideExt(H){const E=[];for(let i=1;i<H.length-1;i++){const a=H[i-1].tide,b=H[i].tide,c=H[i+1].tide;if(a==null||b==null||c==null)continue;const hi=b>=a&&b>c,lo=b<=a&&b<c;if(!hi&&!lo)continue;const den=a-2*b+c,o=den?Math.max(-.5,Math.min(.5,(a-c)/(2*den))):0;E.push({t:H[i].t.getTime()+o*36e5,h:Math.round((b-(a-c)*o/4)*100)/100,hi})}return E}
+const MET={wind:{n:'ลม',u:'km/h',c:'#2563eb',v:x=>x.wind},rain:{n:'ฝน',u:'%',c:'#3b82f6',v:x=>x.pop,bar:1},temp:{n:'อุณหภูมิ',u:'°C',c:'#ef4444',v:x=>x.temp},wave:{n:'คลื่น',u:'m',c:'#0891b2',v:x=>x.wave},tide:{n:'น้ำขึ้นน้ำลง',u:'m',c:'#1d4ed8',v:x=>x.tide,area:1},cur:{n:'กระแสน้ำ',u:'km/h',c:'#0d9488',v:x=>x.cur}};
+let metK='wind';
+function openMet(k){metK=MET[k]?k:'wind';$('met').classList.add('on');document.body.style.overflow='hidden';renderMet();$('met').scrollTop=0;$('mtBack').focus()}
+function closeMet(){$('met').classList.remove('on');document.body.style.overflow=''}
+function chartSvg(H,m){const n=H.length,vs=H.map(m.v),ok=vs.filter(v=>v!=null);if(!ok.length)return'';const w=360,h=150,L=30,R=6,T=10,B=22;
+ let lo=Math.min(...ok),hi=Math.max(...ok);if(m.bar){lo=0;hi=100}else{const p=(hi-lo)*.12||1;lo=m.area?lo-p:Math.max(0,lo-p);hi+=p}
+ const X=i=>L+(w-L-R)*i/(n-1),Y=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));let g='';
+ for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;g+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e9f2"/><text x="${L-4}" y="${Y(v)+4}" text-anchor="end">${Math.abs(hi-lo)<3?v.toFixed(1):Math.round(v)}</text>`}
+ H.forEach((x,i)=>{if(x.t.getHours()===0){g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${h-B}" stroke="#cbd3e3"/>`}if(x.t.getHours()===12)g+=`<text x="${X(i)}" y="${h-6}" text-anchor="middle">${THD[x.t.getDay()].slice(0,3)} ${x.t.getDate()}</text>`});
+ if(m.bar){const bw=(w-L-R)/n;vs.forEach((v,i)=>{if(v!=null&&v>0)g+=`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" fill="${m.c}" opacity="${v>=50?.9:.45}"/>`})}
+ else{let seg=[],paths=[];vs.forEach((v,i)=>{if(v==null){if(seg.length)paths.push(seg);seg=[]}else seg.push([X(i),Y(v)])});if(seg.length)paths.push(seg);
+  paths.forEach(s=>{const d=s.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');if(m.area)g+=`<path d="${d}L${s[s.length-1][0]} ${h-B}L${s[0][0]} ${h-B}Z" fill="${m.c}" opacity=".12"/>`;g+=`<path d="${d}" fill="none" stroke="${m.c}" stroke-width="2"/>`})}
+ const ni=nowIdx(H);g+=`<line x1="${X(ni)}" x2="${X(ni)}" y1="${T}" y2="${h-B}" stroke="#f97316" stroke-dasharray="3 3"/><text x="${X(ni)+3}" y="${T+9}" style="fill:#f97316">ตอนนี้</text>`;
+ return `<svg class="mch" viewBox="0 0 ${w} ${h}" role="img" aria-label="กราฟ${m.n} 7 วัน">${g}</svg>`}
+function renderMet(){const sp=SM[cur],H=W,m=MET[metK],x=H[nowIdx(H)],v=m.v(x);
+ $('mtH').textContent=`${m.n} · 7 วัน`;$('mtSub').textContent=`${sp.n} · ${sp.p}`;
+ $('mtTabs').innerHTML=Object.entries(MET).map(([k,o])=>`<button data-met="${k}" class="${k===metK?'on':''}">${o.n}</button>`).join('');
+ const has=H.some(y=>m.v(y)!=null);
+ if(!has){$('mtBody').innerHTML=`<section class="card"><p>${isSea(sp)?'ยังไม่มีข้อมูลของหมายนี้':'หมายน้ำจืด ไม่มีข้อมูล'+m.n+' (มีเฉพาะหมายทะเลและเกาะ)'}</p></section>`;return}
+ const t0=new Date();t0.setHours(0,0,0,0);const days=[];for(let d=0;d<7;d++){const a=H.filter(y=>Math.floor((y.t-t0)/864e5)===d);if(a.length)days.push(a)}
+ const E=metK==='tide'?tideExt(H):[];const rng=metK==='tide'?days.map(a=>{const q=a.map(y=>y.tide).filter(v=>v!=null);return q.length?Math.max(...q)-Math.min(...q):0}):[];const rMax=Math.max(...rng,0),rMin=Math.min(...rng.filter(r=>r>0),9);
+ const dn=(a,k)=>`<b>${k===0?'วันนี้':k===1?'พรุ่งนี้':THD[a[0].t.getDay()]}<small>${a[0].t.getDate()}/${a[0].t.getMonth()+1}</small></b>`;
+ const mx=(a,f)=>a.reduce((b,y)=>f(y)!=null&&(b==null||f(y)>f(b))?y:b,null);
+ const row=(a,k)=>{const q=a.map(m.v).filter(v=>v!=null);if(!q.length)return'';const lo=Math.min(...q),hi=Math.max(...q),top=mx(a,m.v);let val='',s='',ex='';
+  if(metK==='wind'){const gs=Math.max(...a.map(y=>y.gust||0));val=`${lo}–${hi} km/h`;s=`แรงสุดราว ${pad(top.t.getHours())}:00${top.dirn!=null?' จากทิศ'+dirTh(top.dirn):''}${gs?` · กระโชกสูงสุด ${gs} km/h`:''}${hi>25?' · ลมแรง ระวังออกเรือ':hi<=15?' · ลมสงบ':''}`}
+  else if(metK==='rain'){const mm=Math.round(a.reduce((t,y)=>t+(y.rain||0),0)*10)/10,wet=a.filter(y=>(y.pop||0)>=50);val=`โอกาสฝนสูงสุด ${hi}%`;s=(wet.length?`เสี่ยงฝน ${pad(wet[0].t.getHours())}:00–${pad(wet[wet.length-1].t.getHours()+1)}:00`:'ฝนน้อย')+(a.some(y=>y.rain!=null)?` · รวม ${mm} mm`:'')}
+  else if(metK==='temp'){const fl=a.map(y=>y.feel).filter(v=>v!=null);val=`${lo}° – ${hi}°`;s=`ร้อนสุดราว ${pad(top.t.getHours())}:00${fl.length?` · รู้สึกเหมือน ${Math.max(...fl)}°`:''}`}
+  else if(metK==='wave'){val=`${lo}–${hi} m`;s=hi<0.5?'คลื่นต่ำ ทะเลเรียบ':hi<1.25?'คลื่นเล็กถึงปานกลาง':'คลื่นแรง ระวังออกเรือ';s+=` · สูงสุดราว ${pad(top.t.getHours())}:00`}
+  else if(metK==='tide'){const r=rng[k],tag=r>=rMax*0.85?'น้ำเกิด (น้ำขึ้นลงมาก กระแสแรง)':r<=rMin*1.15?'น้ำตาย (น้ำขึ้นลงน้อย กระแสอ่อน)':'น้ำปานกลาง';val=`ต่างกัน ${r.toFixed(2)} m`;s=tag;
+   const T0=a[0].t.getTime();ex=`<div class="tx">${E.filter(e=>e.t>=T0&&e.t<T0+864e5).map(e=>`<span class="${e.hi?'hi':'lo'}">${e.hi?'▲ ขึ้นสุด':'▼ ลงสุด'} ${HM(e.t)} · ${e.h>0?'+':''}${e.h} m</span>`).join('')}</div>`}
+  else if(metK==='cur'){const avg=Math.round(q.reduce((t,v)=>t+v,0)/q.length*10)/10;val=`สูงสุด ${hi.toFixed(1)} km/h`;s=`แรงสุดราว ${pad(top.t.getHours())}:00${top.curd!=null?' ไหลไปทาง'+dirTh(top.curd):''} · เฉลี่ย ${avg.toFixed(1)} km/h · ${curLbl(hi)}`;
+   const i0=H.indexOf(a[0]),rs=a.map((y,j)=>({t:y.t,r:tRate(H,i0+j)})).filter(z=>z.r!=null);if(rs.length){const rm=Math.max(...rs.map(z=>z.r)),pk=[];rs.forEach((z,j)=>{const pv=rs[j-1],nx=rs[j+1];if(z.r>=rm*0.6&&(!pv||z.r>=pv.r)&&(!nx||z.r>nx.r))pk.push(z.t)});
+    ex=`<div class="tx">${pk.map(t=>`<span class="hi">น้ำเดินแรง ~${pad(t.getHours())}:00</span>`).join('')}</div>`}}
+  return `<div class="md">${dn(a,k)}<span class="v">${val}</span><span class="s">${esc(s)}</span>${ex}</div>`};
+ const nowTx=metK==='wind'?`${v} km/h ${x.dirn!=null?'จากทิศ'+dirTh(x.dirn):''}`:metK==='rain'?`โอกาสฝน ${v}%`:metK==='temp'?`${v}°C`:metK==='wave'?`${v} m`:metK==='tide'?`${v>0?'+':''}${v} m`:`${v.toFixed(1)} km/h${x.curd!=null?' ไหลไปทาง'+dirTh(x.curd):''}`;
+ let extra='';if(metK==='cur'){const fl=flowAt(H,nowIdx(H));if(fl)extra=`<span>${fl}</span>`}if(metK==='tide'){const nx=H[nowIdx(H)+1],ne=E.filter(e=>e.t>Date.now()).slice(0,2);extra=`<span>${nx&&nx.tide>=x.tide?'กำลังขึ้น ↑':'กำลังลง ↓'}</span>${ne.map(e=>`<span>${e.hi?'ขึ้นสุด':'ลงสุด'} ${HM(e.t)}</span>`).join('')}`}
+ const note=metK==='tide'||metK==='cur'?`<p class="mute" style="margin:8px 0 0">${live?'ระดับน้ำและกระแสน้ำจากแบบจำลอง Open-Meteo (ความละเอียดหลายกิโลเมตร) ค่าใกล้ฝั่ง ปากแม่น้ำ หรือในอ่าวอาจต่างจากตารางน้ำของกรมอุทกศาสตร์ ใช้ดูเวลาขึ้นลงและแนวโน้มโดยประมาณ':'กำลังแสดงข้อมูลตัวอย่าง เมื่อเปิดจาก GitHub Pages จะใช้ข้อมูลจริงจาก Open-Meteo'}${metK==='tide'?' · ระดับน้ำเทียบกับระดับทะเลปานกลาง':' · ความเร็วกระแสจากแบบจำลองเป็นกระแสน้ำทะเลนอกฝั่ง ส่วนช่วง "น้ำเดินแรง" คำนวณจากอัตราที่ระดับน้ำขึ้นลง ซึ่งเป็นช่วงที่กระแสน้ำขึ้นน้ำลงแรงที่สุด'}</p>`:(live?'':'<p class="mute" style="margin:8px 0 0">กำลังแสดงข้อมูลตัวอย่าง</p>');
+ $('mtBody').innerHTML=`<section class="card"><div class="mtl"><b style="color:${m.c}">${esc(nowTx)}</b><span>ตอนนี้</span>${extra}</div>${chartSvg(H,m)}${note}</section><section class="card"><h2 style="margin-bottom:4px">รายวัน</h2>${days.map(row).join('')}</section>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-met]');if(!t)return;if($('met').classList.contains('on')){metK=t.dataset.met;renderMet()}else openMet(t.dataset.met)});
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tl[data-met]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMet(t.dataset.met)}else if(e.key==='Escape'&&$('met').classList.contains('on'))closeMet()});
+$('mtBack').addEventListener('click',closeMet);
+
 /* one-tap search of recent social posts about a spot (opens the platform's own search page) */
 function socialH(sp){const nm=sp.n.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim(),q=encodeURIComponent(`ตกปลา ${nm}`),qp=encodeURIComponent(`ตกปลา ${nm} ${sp.p}`);
  const L=[['tt','TikTok','วิดีโอล่าสุด',`https://www.tiktok.com/search/video?q=${q}`,'<path fill="#fff" d="M16 3c.4 2.6 2 4.3 4.6 4.5v3.1a8 8 0 0 1-4.6-1.5v6.6A6 6 0 1 1 10 9.7v3.2a2.9 2.9 0 1 0 2.9 2.9V3z"/>'],
@@ -575,7 +718,7 @@ function renderSheet(){const sp=SM[shId],s=spotScore(sp),im=imgOf(sp),c=CM[im];
  const wxH=`<dl class="kv"><dt>ตอนนี้</dt><dd>${x.temp}°C · ${DESC(x.code)}</dd><dt>ลม</dt><dd>${x.dirn!=null?dir(x.dirn)+' ':''}${x.wind} km/h</dd><dt>โอกาสฝน</dt><dd>${x.pop}%</dd><dt>คลื่น</dt><dd>${x.wave!=null?x.wave+' m':'—'}</dd></dl><div class="hours" style="margin-top:10px">${H.slice(i,i+12).map(y=>`<div>${pad(y.t.getHours())}:00${icon(y.code,y.t.getHours())}<b>${y.temp}°</b><span class="pill" style="background:${col(hourScore(y))}">${hourScore(y)}</span></div>`).join('')}</div><p class="mute">${sp.ll?'':'คำนวณจากพิกัดกลางจังหวัด'+esc(sp.p)}</p>`;
  const flags=(sp.u?'<div class="warn">ยังไม่ยืนยัน: ข้อมูลหมายนี้มาจากแหล่งที่ยังไม่ได้ตรวจ ควรโทรถามหรือตรวจหน้างานก่อนเดินทาง</div>':'')+(T(sp.w)?`<div class="warn">${esc(sp.w)}</div>`:'')+(nd?`<div class="nd">ฤดูน้ำแดง (ห้ามทำประมงช่วงปลาวางไข่) จังหวัดนี้: ${esc(nd.t)}${nd.on?' · <b>ขณะนี้อยู่ในช่วงห้าม</b> ตรวจข้อยกเว้นของพื้นที่ก่อนตก':''}</div>`:'');
  const socH=`<section class="card"><h2 style="margin-bottom:8px">ดูโพสต์ล่าสุดจากโซเชียล</h2>${socialH(sp)}</section>`;
- const body={ov:`<section class="card"><h2 style="margin-bottom:8px">ปลาที่พบ</h2>${fishH}</section>${socH}<section class="card"><h2 style="margin-bottom:8px">วิธีที่แนะนำ</h2>${methH||`<p style="margin:0">${esc(T(sp.how)||G.m||'')}</p>`}${b?`<div class="win"><b>ช่วงเวลาที่แนะนำ</b><span class="tm">${b.txt}</span><small>${esc(b.why)}</small></div>`:''}</section><section class="card"><h2 style="margin-bottom:8px">ข้อมูลหมาย</h2>${T(sp.x)?`<p style="margin:0 0 8px">${esc(sp.x)}</p>`:''}${infoH}<p class="mute" style="margin:8px 0 0">${coord}</p>${flags}${srcH}</section>`,
+ const body={ov:`<section class="card"><h2 style="margin-bottom:4px">ช่วงเวลาที่ปลากินเหยื่อ</h2>${fwHtml(sp)}</section><section class="card"><h2 style="margin-bottom:8px">ปลาที่พบ</h2>${fishH}</section>${socH}<section class="card"><h2 style="margin-bottom:8px">วิธีที่แนะนำ</h2>${methH||`<p style="margin:0">${esc(T(sp.how)||G.m||'')}</p>`}${b?`<div class="win"><b>ช่วงเวลาที่แนะนำ</b><span class="tm">${b.txt}</span><small>${esc(b.why)}</small></div>`:''}</section><section class="card"><h2 style="margin-bottom:8px">ข้อมูลหมาย</h2>${T(sp.x)?`<p style="margin:0 0 8px">${esc(sp.x)}</p>`:''}${infoH}<p class="mute" style="margin:8px 0 0">${coord}</p>${flags}${srcH}</section>`,
   fish:`<section class="card">${ids.map(id=>fishRow(FM[id])).join('')}${rest.length?`<h3 style="margin-top:10px">ชนิดอื่นที่มีรายงาน</h3><div class="ftx">${rest.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${!ids.length&&!rest.length?fishH:''}</section>`,
   how:`<section class="card">${methH}${guide}</section>`,
   rep:`${socH}<section class="card"><h2 style="margin-bottom:8px">รายงานในแอป</h2>${repH}</section>`,
@@ -585,7 +728,7 @@ function renderSheet(){const sp=SM[shId],s=spotScore(sp),im=imgOf(sp),c=CM[im];
 /* ---------- reports + fish ---------- */
 const allReports=()=>[...logs.map(l=>({who:'ฉัน',sp:fixId(l.sp),fi:l.fi,n:l.n,m:l.m,b:l.b,tx:l.tx,ago:new Date(l.d).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}),ph:l.ph,mine:true})),...SAMPLE];
 const repRow=r=>{const f=FM[r.fi],sp=SM[r.sp];return `<div class="rp">${r.ph?`<img src="${esc(r.ph)}" alt="รูปที่บันทึก">`:fishImgTag(f)}<div><div class="who"><b>${esc(r.who)}</b><small>${esc(r.ago)}</small></div><p>${esc(sp?sp.n:'')}: ${esc(r.tx||'')}</p><div class="tg"><span>${esc(r.m)}</span>${r.b?`<span>${esc(r.b)}</span>`:''}<span>${esc(f?f.n:'')} ${esc(r.n)} ตัว</span>${r.mine?'':'<span>ตัวอย่าง</span>'}</div></div></div>`};
-function renderReports(){const R=allReports();$('repHome').innerHTML=R.slice(0,3).map(repRow).join('');$('repAll').innerHTML=R.map(repRow).join('')+'<p class="mute">รายงานที่มีป้าย "ตัวอย่าง" เป็นข้อมูลสาธิต รายงานของคุณมาจากปุ่ม + บันทึก</p>'}
+function renderReports(){const R=allReports();$('repAll').innerHTML=R.map(repRow).join('')+'<p class="mute">รายงานที่มีป้าย "ตัวอย่าง" เป็นข้อมูลสาธิต รายงานของคุณมาจากปุ่ม + บันทึก</p>'}
 const fishRow=f=>`<div class="fl">${fishImgTag(f)}<div><b>${esc(f.n)}</b> <i>${esc(f.sci)}</i><p>พบ: ${esc(f.w)}</p><p>เหยื่อแนะนำ: ${esc(f.b)}</p><p class="mute">${esc(f.t)}</p>${f.img?'':'<p class="mute">ยังไม่มีภาพถ่ายจริงของปลาชนิดนี้</p>'}</div></div>`;
 function renderFish(){const q=$('fq').value.trim();const L=FISH.filter(f=>!q||f.n.includes(q)||f.sci.toLowerCase().includes(q.toLowerCase())||f.w.includes(q));$('fishList').innerHTML=L.length?L.map(fishRow).join(''):'<p class="mute">ไม่พบปลาที่ค้นหา</p>'}
 
@@ -600,7 +743,7 @@ function renderFavs(){$('pF').textContent=favs.size;$('pTot').textContent=`(${SP
 
 /* ---------- navigation ---------- */
 const VIEWS=['home','map','log','reports','fish','profile'];
-function show(v){if(!VIEWS.includes(v))v='home';if($('sheet').classList.contains('on'))closeSpot();if($('pick').classList.contains('on'))closePick();const fish=v==='fish';if(fish)v='reports';
+function show(v){if(!VIEWS.includes(v))v='home';if($('met').classList.contains('on'))closeMet();if($('sheet').classList.contains('on'))closeSpot();if($('pick').classList.contains('on'))closePick();const fish=v==='fish';if(fish)v='reports';
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('.bn button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
  if(v==='reports')seg(fish?'f':'r');if(v==='map')renderMap();if(v==='log')renderLog();if(v==='profile'){renderFavs();renderLog()}
