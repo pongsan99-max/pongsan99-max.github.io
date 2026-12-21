@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1f4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ตกปลา">
 <title>Thai Fishing Weather</title>
 <meta name="claude:search" content="แอปวางแผนตกปลาภาษาไทยหน้าตาแบบแอปมือถือ ส่วนหัวสีกรมท่า ป้ายคะแนนสีเขียว และภาพถ่ายจริงของสถานที่และปลา เลือกจังหวัดก่อนแล้วเลือกหมาย มีหมายทะเล เกาะ เขื่อน แม่น้ำ หนองบึง และวังปลาทั่ว 77 จังหวัด พร้อมพยากรณ์อากาศ แผนที่ ปลาน่ารู้ บันทึกผลตกปลา และหมายโปรด">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -159,6 +166,12 @@ main{flex:1;padding-bottom:16px}
 .warn{background:#fef3c7;color:#78350f;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
 .nd{background:#fee2e2;color:#7f1d1d;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
 .srcs{font-size:13px;margin:8px 0 0;padding-left:18px}
+.ibar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 20px));z-index:40;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.ibar img{border-radius:10px;flex:none}.ibar span{flex:1;min-width:0}.ibar b{display:block;font:600 15px "Prompt",sans-serif}.ibar small{display:block;font-size:12px;color:var(--mute)}
+.ibar .x{border:0;background:none;color:var(--mute);font-size:24px;min-width:36px;min-height:44px;cursor:pointer}
+.btn.sm{width:auto;padding:8px 14px;min-height:40px;margin:0;font-size:14px}
+.offl{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;background:#78350f;color:#fff;border-radius:20px;padding:6px 14px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap}
+.inst ol{margin:6px 0 0;padding-left:22px;line-height:1.7}.inst .ok{color:var(--green);font-weight:600}
 .gm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .gm a{display:flex;align-items:center;gap:8px;min-height:52px;border-radius:12px;padding:8px 12px;text-decoration:none;font:600 15px "Prompt",sans-serif;background:#fff;color:#1f2937;border:1px solid var(--line)}
 .gm a.go{background:#1a73e8;color:#fff;border-color:#1a73e8}.gm svg{width:24px;height:24px;flex:none}.gm small{display:block;font:400 12px Sarabun,sans-serif;opacity:.8}
@@ -279,6 +292,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
  </section>
  <p class="note" id="srcNote"></p>
 </section>
+<div class="ibar" id="ibar" hidden><img src="icons/icon-192.png" alt="" width="40" height="40"><span><b>ติดตั้งแอปตกปลา</b><small id="ibarTx">เปิดได้จากหน้าจอโฮม และใช้ได้ตอนไม่มีเน็ต</small></span><button class="btn sm" id="ibarGo">ติดตั้ง</button><button class="x" id="ibarX" aria-label="ปิด">×</button></div>
+<div class="offl" id="offl" hidden>ออฟไลน์ · แสดงข้อมูลล่าสุดที่บันทึกไว้ในเครื่อง</div>
 
 <section class="view" id="v-map">
  <div class="mbar"><select id="mProv" aria-label="กรองตามจังหวัด"></select></div>
@@ -340,6 +355,10 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <h2>นักตกปลา</h2>
   <div class="st"><div><b id="pL">0</b>บันทึก</div><div><b id="pF">0</b>หมายโปรด</div><div><b id="pC">0</b>ปลาที่ได้</div></div>
  </div>
+ <section class="card inst" id="instCard" hidden>
+  <div class="hd"><h2>ติดตั้งแอปบนมือถือ</h2></div>
+  <div id="instBody"></div>
+ </section>
  <section class="card">
   <div class="hd"><h2>หมายโปรด</h2><button class="link" data-pick="1">+ เพิ่มหมายโปรด</button></div>
   <div id="favs"></div>
@@ -827,6 +846,29 @@ $('logForm').addEventListener('submit',e=>{e.preventDefault();if(!$('lSpot').val
  $('lB').value='';$('lTx').value='';$('lN').value=1;$('lPh').value='';phData=null;$('prev').style.display='none';$('lD').value=nowLocal();
  renderLog();renderReports()});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
+/* ---------- install as an app (PWA) + offline ---------- */
+const PWA=(()=>{const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1),
+ standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,mobile=ios||/android/i.test(ua);
+ let top=true;try{top=window.top===window}catch(e){top=false}
+ const web=/^https?:$/.test(location.protocol)&&top;
+ let ask=null;
+ const body=()=>{if(standalone)return '<p class="ok">✓ ติดตั้งแล้ว กำลังใช้งานแบบแอป</p><p class="mute">แอปเปิดได้แม้ไม่มีเน็ต โดยใช้พยากรณ์ล่าสุดที่บันทึกไว้ในเครื่อง</p>';
+  if(ask)return '<p>ติดตั้งแอปลงเครื่อง เปิดได้จากหน้าจอโฮม เต็มจอ และใช้ได้ตอนไม่มีเน็ต</p><button class="btn" data-inst="1">ติดตั้งแอป</button>';
+  if(ios)return `<p>บน iPhone / iPad ให้เปิดหน้านี้ด้วย <b>Safari</b> แล้ว</p><ol><li>แตะปุ่ม <b>แชร์</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> ด้านล่างจอ</li><li>เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>แตะ <b>เพิ่ม</b> มุมขวาบน</li></ol>`;
+  if(!mobile)return '<p>บนคอมพิวเตอร์ (Chrome หรือ Edge) กดไอคอน <b>ติดตั้ง</b> ที่ด้านขวาของช่องที่อยู่เว็บ</p><p class="mute">บนมือถือ เปิดลิงก์เดียวกันนี้ แล้วกลับมาหน้าโปรไฟล์เพื่อดูวิธีติดตั้ง</p>';
+  return '<p>บน Android ให้เปิดหน้านี้ด้วย <b>Chrome</b> แล้วแตะเมนู ⋮ มุมขวาบน เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></p>'};
+ const draw=()=>{if(!web)return;$('instCard').hidden=false;$('instBody').innerHTML=body();
+  const off=st.get('ibar-off',0)>Date.now();$('ibar').hidden=standalone||off||!(ask||ios);$('ibarGo').textContent=ask?'ติดตั้ง':'วิธีติดตั้ง';
+  if(ios&&!ask)$('ibarTx').textContent='แตะปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"'};
+ const install=async()=>{if(ask){ask.prompt();const r=await ask.userChoice;ask=null;if(r&&r.outcome==='accepted')$('ibar').hidden=true;draw()}else{$('ibar').hidden=true;show('profile');$('instCard').scrollIntoView({block:'center'})}};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;draw()});
+ addEventListener('appinstalled',()=>{ask=null;$('ibar').hidden=true;draw()});
+ $('ibarGo').addEventListener('click',install);
+ $('ibarX').addEventListener('click',()=>{st.set('ibar-off',Date.now()+7*864e5);$('ibar').hidden=true});
+ document.addEventListener('click',e=>{if(e.target.closest('[data-inst]'))install()});
+ const net=()=>{$('offl').hidden=navigator.onLine};addEventListener('online',()=>{net();load()});addEventListener('offline',net);net();
+ if(web&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ draw();return {standalone,ios}})();
 addEventListener('claude:export',e=>e.detail.setRows('#mapList',mapList().map(s=>({'หมาย':s.n,'จังหวัด':s.p,'ประเภท':s.ty,'ปลา':s.f||'','คะแนน':spotScore(s),'สถานะ':s.u?'ยังไม่ยืนยัน':''}))));
 load();renderMap();renderFavs();renderLog();show(location.hash.slice(1)||'home');
 }
