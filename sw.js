@@ -1,7 +1,7 @@
 /* Thai Fishing Weather service worker
    - app page, icons, fonts: served from cache so the app opens with no signal
    - weather / sea data (Open-Meteo): network first, last good answer kept for offline use */
-const VER='20261221101058';
+const VER='20261221161641';
 const APP='tfw-app-'+VER, DATA='tfw-data', FONT='tfw-font';
 const SHELL=['./fishing-app.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 
