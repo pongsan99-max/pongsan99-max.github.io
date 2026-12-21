@@ -1560,11 +1560,14 @@ function gearCore(sp,m){const env=ENVK[sp.ty]||'river',g=GEAR[env][m],[,mn]=GM.f
  <p class="mute" style="margin:10px 0 0;font-size:13px">ขนาดอุปกรณ์เป็นแนวทางสำหรับปลาขนาดทั่วไป (1 บาท ≈ 15 g) ปรับตามขนาดปลา ความลึก และกติกาของหมาย</p>`}
 function gearHtml(sp){return `<section class="card"><div class="seg gseg">${GM.map(([k,n])=>`<button data-gm="${k}" class="${k===gearM?'on':''}">${n}</button>`).join('')}</div><div style="margin-top:14px">${gearCore(sp,gearM)}</div></section>`}
 function socialH(sp){const nm=sp.n.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim(),q=encodeURIComponent(`ตกปลา ${nm}`),qp=encodeURIComponent(`ตกปลา ${nm} ${sp.p}`);
- const L=[['tt','TikTok','วิดีโอล่าสุด',`https://www.tiktok.com/search/video?q=${q}`,'<path fill="#fff" d="M16 3c.4 2.6 2 4.3 4.6 4.5v3.1a8 8 0 0 1-4.6-1.5v6.6A6 6 0 1 1 10 9.7v3.2a2.9 2.9 0 1 0 2.9 2.9V3z"/>'],
+ /* TikTok's own search page sends phones (no app login) to the For You feed, so on phones search TikTok videos via Google */
+ const mob=/iphone|ipad|ipod|android/i.test(navigator.userAgent)||(/macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const tt=mob?`https://www.google.com/search?q=${encodeURIComponent(`ตกปลา ${nm} site:tiktok.com`)}&tbs=qdr:y`:`https://www.tiktok.com/search/video?q=${q}`;
+ const L=[['tt','TikTok',mob?'คลิปของหมายนี้':'วิดีโอล่าสุด',tt,'<path fill="#fff" d="M16 3c.4 2.6 2 4.3 4.6 4.5v3.1a8 8 0 0 1-4.6-1.5v6.6A6 6 0 1 1 10 9.7v3.2a2.9 2.9 0 1 0 2.9 2.9V3z"/>'],
   ['yt','YouTube','อัปโหลดล่าสุด',`https://www.youtube.com/results?search_query=${q}&sp=CAI%253D`,'<path fill="#fff" d="M10 8.5v7l6-3.5z"/>'],
   ['fb','Facebook','โพสต์ล่าสุด',`https://www.facebook.com/search/posts?q=${q}&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D`,'<path fill="#fff" d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4a20 20 0 0 0-2.2-.1c-2.2 0-3.7 1.3-3.7 3.8v2.4H8.1v3h2.5V21z"/>'],
   ['gg','Google','1 เดือนล่าสุด',`https://www.google.com/search?q=${qp}&tbs=qdr:m`,'<circle cx="12" cy="12" r="8" fill="none" stroke="#4285f4" stroke-width="3"/><path d="M12 12h8" stroke="#34a853" stroke-width="3"/>']];
- return `<div class="soc">${L.map(([c,n,s,u,ic])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}<small>${s}</small></span></a>`).join('')}</div><p class="mute" style="margin:8px 0 0">ค้นคำว่า "ตกปลา ${esc(nm)}" ให้อัตโนมัติ · Facebook ต้องล็อกอินก่อนจึงจะเห็นผล</p>`}
+ return `<div class="soc">${L.map(([c,n,s,u,ic])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}<small>${s}</small></span></a>`).join('')}</div><p class="mute" style="margin:8px 0 0">ค้นคำว่า "ตกปลา ${esc(nm)}" ให้อัตโนมัติ · Facebook ต้องล็อกอินก่อนจึงจะเห็นผล${mob?' · บนมือถือ ปุ่ม TikTok ค้นคลิป TikTok ผ่าน Google (ย้อนหลัง 1 ปี) แตะคลิปเพื่อเปิดใน TikTok':''}</p>`}
 function renderSheet(){const sp=SM[shId],s=spotScore(sp),im=imgOf(sp),c=CM[im];
  $('shN').textContent=sp.n;$('shP').textContent=sp.p+' · '+sp.ty+(sp.mine?' · หมายของฉัน':'');$('shImg').src=imSrc(sp);$('shImg').alt=sp.img||sp.ph?sp.n:'ภาพประกอบ'+sp.ty;
  $('shCr').textContent=sp.ph?'ภาพของคุณ':(sp.img?'':'ภาพประกอบประเภทหมาย ไม่ใช่ภาพของหมายนี้ · ')+(c?`ภาพ: ${c[2]} · ${c[3]}`:'');
